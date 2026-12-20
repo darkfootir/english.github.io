@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>یادگیری انگلیسی با آهنگ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap">
+<style>
+:root{--bg:#10151f;--panel:#19212f;--ink:#eef2f7;--mute:#8c99ad;--acc:#5eead4;--line:#27324a;--on:#0b1a18;--bad:#f87171}
+@media (prefers-color-scheme:light){:root{--bg:#f3f5f9;--panel:#fff;--ink:#141a26;--mute:#5d6b82;--acc:#0f766e;--line:#d9dfe9;--on:#fff;--bad:#b91c1c}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Vazirmatn",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top,0px) 16px 150px;max-width:640px;margin:0 auto}
+h1{font-size:19px;margin:18px 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+textarea,input[type=text]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px}
+textarea{height:130px;direction:ltr;text-align:left}
+textarea.fa{direction:rtl;text-align:right}
+input[type=file]{font:inherit;font-size:14px;max-width:100%}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.main{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+button.del{color:var(--bad)}
+button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.song{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.song b{direction:ltr;unicode-bidi:plaintext;font-size:16px}
+.song small{color:var(--mute)}
+.empty{color:var(--mute);padding:24px 8px;text-align:center;line-height:1.9}
+#lines{margin-top:8px}
+.ln{padding:12px 10px;border-radius:10px;cursor:pointer;border-inline-start:3px solid transparent}
+.ln .en{direction:ltr;text-align:left;font-size:19px;font-weight:600;line-height:1.5;color:var(--mute)}
+.ln .fa{font-size:15px;line-height:1.7;color:var(--mute);margin-top:2px}
+.ln.on{background:var(--panel);border-inline-start-color:var(--acc)}
+.ln.on .en{color:var(--ink)}
+.ln.on .fa{color:var(--acc)}
+.noTr .fa{display:none}
+.gap{height:14px}
+#bar{position:fixed;inset:auto 0 0 0;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+#bar .in{max-width:640px;margin:0 auto}
+#seek{width:100%;direction:ltr;accent-color:var(--acc)}
+.t{font-size:12px;color:var(--mute);direction:ltr}
+#msg,#cnt{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.8}
+.warn{color:var(--bad)!important}
+</style>
+</head>
+<body>
+
+<!-- Library -->
+<section id="vLib">
+  <h1>یادگیری انگلیسی با آهنگ</h1>
+  <button class="main" id="addBtn" style="width:100%;margin-bottom:12px">افزودن آهنگ جدید</button>
+  <div id="list"></div>
+</section>
+
+<!-- Add / edit -->
+<section id="vForm" class="hide">
+  <h1 id="fTitle">آهنگ جدید</h1>
+  <div class="card">
+    <label for="n">نام آهنگ</label>
+    <input type="text" id="n" dir="ltr">
+    <label for="f">فایل آهنگ (mp3)</label>
+    <input type="file" id="f" accept="audio/*,.mp3,.m4a,.wav">
+    <div id="fname" class="t" style="margin-top:4px"></div>
+    <label for="lrc">متن انگلیسی با زمان (LRC): کل متن رو یکجا paste کن</label>
+    <textarea id="lrc" placeholder="[00:12.50] ..."></textarea>
+    <label for="tr">ترجمهٔ فارسی: کل متن رو یکجا paste کن، سایت خودش جمله‌ها رو جدا می‌کنه</label>
+    <textarea id="tr" class="fa"></textarea>
+    <div id="cnt"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="main" id="save">ذخیره</button>
+      <button id="cancel">انصراف</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+</section>
+
+<!-- Player -->
+<section id="vPlay" class="hide">
+  <div class="row" style="margin-top:14px">
+    <button id="back">بازگشت</button>
+    <button id="tg">ترجمه: روشن</button>
+    <button id="lp">تکرار جمله: خاموش</button>
+  </div>
+  <h1 id="pTitle" style="direction:ltr;unicode-bidi:plaintext"></h1>
+  <div id="lines"></div>
+  <div id="bar">
+    <div class="in">
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="موقعیت آهنگ">
+      <div class="row">
+        <span class="t" id="cur">0:00</span>
+        <button class="main" id="pp">پخش</button>
+        <button id="b5">۵− ثانیه</button>
+        <select id="sp" aria-label="سرعت"><option value="0.6">۰٫۶×</option><option value="0.75">۰٫۷۵×</option><option value="0.9">۰٫۹×</option><option value="1" selected>۱×</option></select>
+        <select id="off" aria-label="جابه‌جایی زمان‌ها"><option value="-1">زمان‌ها −۱ث</option><option value="-0.5">−۰٫۵ث</option><option value="0" selected>زمان‌ها: عادی</option><option value="0.5">+۰٫۵ث</option><option value="1">+۱ث</option></select>
+        <span class="t" id="dur">0:00</span>
+      </div>
+    </div>
+  </div>
+  <audio id="au" preload="auto"></audio>
+</section>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var au=$("au"),L=[],active=-1,loop=false,showTr=true,offset=0,blobUrl=null,editing=null;
+
+/* ---------- storage (IndexedDB, on this device) ---------- */
+function openDB(){return new Promise(function(res,rej){
+  var r=indexedDB.open("elisongs",1);
+  r.onupgradeneeded=function(){r.result.createObjectStore("songs",{keyPath:"id"})};
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
+})}
+function tx(mode,fn){return openDB().then(function(d){return new Promise(function(res,rej){
+  var t=d.transaction("songs",mode),q=fn(t.objectStore("songs"));
+  t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej(t.error)};
+})})}
+
+/* ---------- parsing ---------- */
+function parseLRC(txt){
+  var out=[],re=/\[(\d+):(\d+(?:\.\d+)?)\]/g;
+  txt.split(/\r?\n/).forEach(function(row){
+    var m,times=[],last=0;re.lastIndex=0;
+    while((m=re.exec(row))){times.push(+m[1]*60+ +m[2]);last=re.lastIndex}
+    var text=row.slice(last).trim();
+    times.forEach(function(t){out.push({t:t,en:text})});
+  });
+  out.sort(function(a,b){return a.t-b.t});
+  return out;
+}
+function parseTr(txt){
+  return txt.split(/\r?\n/).map(function(x){return x.replace(/\[\d+:\d+(?:\.\d+)?\]/g,"").trim()}).filter(Boolean);
+}
+function pair(lrc,tr){
+  var raw=parseLRC(lrc),t=parseTr(tr),k=0;
+  return raw.map(function(r){var o={t:r.t,en:r.en,fa:""};if(r.en&&k<t.length)o.fa=t[k++];return o});
+}
+function fmt(s){s=Math.max(0,s|0);return (s/60|0)+":"+("0"+s%60).slice(-2)}
+function show(id){["vLib","vForm","vPlay"].forEach(function(v){$(v).classList.toggle("hide",v!==id)});window.scrollTo(0,0)}
+
+/* ---------- library ---------- */
+function refresh(){
+  tx("readonly",function(s){return s.getAll()}).then(function(all){
+    all.sort(function(a,b){return b.added-a.added});
+    var box=$("list");box.innerHTML="";
+    if(!all.length){var e=document.createElement("div");e.className="empty";e.textContent="هنوز آهنگی اضافه نکردی. دکمهٔ بالا رو بزن، mp3 و متن رو بده و بقیه‌اش خودکاره.";box.appendChild(e);return}
+    all.forEach(function(s){
+      var d=document.createElement("div");d.className="song";d.tabIndex=0;
+      var l=document.createElement("div");var b=document.createElement("b");b.textContent=s.name;
+      var sm=document.createElement("small");sm.textContent=" "+(pair(s.lrc,s.tr).filter(function(x){return x.en}).length)+" جمله";
+      l.appendChild(b);l.appendChild(document.createElement("br"));l.appendChild(sm);
+      var ed=document.createElement("button");ed.textContent="ویرایش";
+      ed.onclick=function(e){e.stopPropagation();openForm(s)};
+      var dl=document.createElement("button");dl.textContent="حذف";dl.className="del";
+      dl.onclick=function(e){e.stopPropagation();if(dl.dataset.s){tx("readwrite",function(st){return st.delete(s.id)}).then(refresh)}else{dl.dataset.s=1;dl.textContent="مطمئنی؟";setTimeout(function(){dl.dataset.s="";dl.textContent="حذف"},2500)}};
+      var r=document.createElement("div");r.style.cssText="display:flex;gap:6px";r.appendChild(ed);r.appendChild(dl);
+      d.appendChild(l);d.appendChild(r);
+      d.onclick=function(){play(s)};
+      d.onkeydown=function(e){if(e.key==="Enter")play(s)};
+      box.appendChild(d);
+    });
+  }).catch(function(){
+    var e=document.createElement("div");e.className="empty warn";e.textContent="ذخیره‌سازی مرورگر در دسترس نیست. اگه در حالت خصوصی هستی، حالت عادی رو امتحان کن.";$("list").innerHTML="";$("list").appendChild(e);
+  });
+}
+
+/* ---------- add / edit ---------- */
+function counts(){
+  var a=parseLRC($("lrc").value).filter(function(x){return x.en}).length,b=parseTr($("tr").value).length,c=$("cnt");
+  if(!a&&!b){c.textContent="";return}
+  c.textContent="جمله‌های انگلیسی: "+a+"   ترجمه‌ها: "+b+(a&&b&&a!==b?"   تعدادها برابر نیست، ترجمه رو چک کن":"");
+  c.className=a&&b&&a!==b?"warn":"";
+}
+function openForm(s){
+  editing=s||null;$("fTitle").textContent=s?"ویرایش آهنگ":"آهنگ جدید";
+  $("n").value=s?s.name:"";$("lrc").value=s?s.lrc:"";$("tr").value=s?s.tr:"";$("f").value="";
+  $("fname").textContent=s?"فایل فعلی نگه داشته میشه، مگه اینکه فایل جدید انتخاب کنی.":"";
+  $("msg").textContent="";counts();show("vForm");
+}
+$("addBtn").onclick=function(){openForm(null)};
+$("cancel").onclick=function(){show("vLib")};
+$("lrc").oninput=counts;$("tr").oninput=counts;
+$("f").onchange=function(){var f=$("f").files[0];if(!f)return;$("fname").textContent=f.name;if(!$("n").value)$("n").value=f.name.replace(/\.[^.]+$/,"")};
+$("save").onclick=function(){
+  var name=$("n").value.trim(),f=$("f").files[0],lrc=$("lrc").value;
+  if(!name){$("msg").textContent="نام آهنگ رو بنویس.";return}
+  if(!f&&!editing){$("msg").textContent="فایل آهنگ رو انتخاب کن.";return}
+  if(!parseLRC(lrc).length){$("msg").textContent="متن LRC معتبر نیست. هر خط باید مثل [00:12.50] شروع بشه.";return}
+  var o={id:editing?editing.id:Date.now()+"",name:name,lrc:lrc,tr:$("tr").value,audio:f||editing.audio,added:editing?editing.added:Date.now()};
+  tx("readwrite",function(s){return s.put(o)}).then(function(){refresh();show("vLib")}).catch(function(){$("msg").textContent="ذخیره نشد. شاید حافظهٔ دستگاه پر یا مرورگر در حالت خصوصی باشه."});
+};
+
+/* ---------- player ---------- */
+function render(){
+  var box=$("lines");box.innerHTML="";box.className=showTr?"":"noTr";
+  L.forEach(function(l,i){
+    if(!l.en){var g=document.createElement("div");g.className="gap";box.appendChild(g);return}
+    var d=document.createElement("div");d.className="ln";d.tabIndex=0;d.dataset.i=i;
+    var e=document.createElement("div");e.className="en";e.textContent=l.en;
+    var f=document.createElement("div");f.className="fa";f.textContent=l.fa||"";
+    d.appendChild(e);d.appendChild(f);box.appendChild(d);
+  });
+}
+function play(s){
+  L=pair(s.lrc,s.tr);active=-1;offset=0;$("off").value="0";
+  if(blobUrl)URL.revokeObjectURL(blobUrl);
+  blobUrl=URL.createObjectURL(s.audio);au.src=blobUrl;au.playbackRate=+$("sp").value;
+  $("pTitle").textContent=s.name;render();show("vPlay");
+}
+$("back").onclick=function(){au.pause();show("vLib")};
+function start(i){var l=L[i];if(!l)return;au.currentTime=Math.max(0,l.t+offset);au.play()}
+$("lines").addEventListener("click",function(e){var d=e.target.closest(".ln");if(d)start(+d.dataset.i)});
+$("lines").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var d=e.target.closest(".ln");if(d){e.preventDefault();start(+d.dataset.i)}}});
+function endOf(i){for(var j=i+1;j<L.length;j++)if(L[j].en)return L[j].t+offset;return au.duration||1e9}
+function idxAt(t){var r=-1;for(var i=0;i<L.length;i++){if(L[i].en&&L[i].t+offset<=t+0.05)r=i;else if(L[i].t+offset>t)break}return r}
+function tick(){
+  var t=au.currentTime,i=idxAt(t);
+  if(loop&&active>=0&&t>=endOf(active)-0.02&&!au.paused){au.currentTime=L[active].t+offset;return}
+  if(i!==active){
+    var old=document.querySelector(".ln.on");if(old)old.classList.remove("on");
+    active=i;
+    if(i>=0){var el=document.querySelector('.ln[data-i="'+i+'"]');if(el){el.classList.add("on");el.scrollIntoView({block:"center",behavior:"smooth"})}}
+  }
+}
+au.addEventListener("timeupdate",function(){tick();$("cur").textContent=fmt(au.currentTime);if(au.duration)$("seek").value=au.currentTime/au.duration*1000});
+au.addEventListener("loadedmetadata",function(){$("dur").textContent=fmt(au.duration)});
+au.addEventListener("play",function(){$("pp").textContent="توقف"});
+au.addEventListener("pause",function(){$("pp").textContent="پخش"});
+$("pp").onclick=function(){au.paused?au.play():au.pause()};
+$("b5").onclick=function(){au.currentTime=Math.max(0,au.currentTime-5)};
+$("seek").oninput=function(){if(au.duration)au.currentTime=$("seek").value/1000*au.duration};
+$("sp").onchange=function(){au.playbackRate=+$("sp").value};
+$("off").onchange=function(){offset=+$("off").value;active=-2;tick()};
+$("tg").onclick=function(){showTr=!showTr;$("tg").textContent="ترجمه: "+(showTr?"روشن":"خاموش");$("lines").className=showTr?"":"noTr"};
+$("lp").onclick=function(){loop=!loop;$("lp").textContent="تکرار جمله: "+(loop?"روشن":"خاموش")};
+
+refresh();
+})();
+</script>
+</body>
+</html>
