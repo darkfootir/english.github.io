@@ -68,6 +68,12 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
 .opt{display:block;width:100%;margin-top:8px;padding:12px;text-align:start}
 .opt.good{border-color:var(--acc);color:var(--acc)}
 .opt.bad{border-color:var(--bad);color:var(--bad)}
+.cov{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--bg)}
+.cov.ph{display:flex;align-items:center;justify-content:center;color:var(--acc);font-size:26px;border:1px solid var(--line)}
+.song .txt{min-width:0}
+.song .lt{display:flex;align-items:center;gap:12px;min-width:0}
+#cvPrev{width:96px;height:96px;border-radius:12px;object-fit:cover;display:block;margin:6px 0}
+#pCov{display:block;width:min(56vw,230px);aspect-ratio:1;object-fit:cover;border-radius:16px;margin:12px auto 0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -91,6 +97,10 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
     <label for="f">فایل آهنگ (mp3)</label>
     <input type="file" id="f" accept="audio/*,.mp3,.m4a,.wav">
     <div id="fname" class="t" style="margin-top:4px"></div>
+    <label for="cv">عکس آهنگ (اختیاری). اگه mp3 عکس داخلش داشته باشه خودکار برداشته میشه، وگرنه خودت از گالری انتخاب کن</label>
+    <img id="cvPrev" class="hide" alt="">
+    <div class="row" style="justify-content:flex-start"><input type="file" id="cv" accept="image/*"><button type="button" id="cvDel" class="del hide">حذف عکس</button></div>
+    <div id="cvInfo" class="t" style="direction:rtl;margin-top:4px"></div>
     <label for="lrc">متن انگلیسی با زمان (LRC): کل متن رو یکجا paste کن</label>
     <textarea id="lrc" placeholder="[00:12.50] ..."></textarea>
     <label for="tr">ترجمهٔ فارسی: کل متن رو یکجا paste کن. اگه بالای هر ترجمه انگلیسیش هم هست، مشکلی نیست و سایت فقط خط‌های فارسی رو برمی‌داره</label>
@@ -137,6 +147,7 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
     <button id="wm">لغت: روشن</button>
     <select id="off" aria-label="offset"><option value="-1">زمان‌ها −۱ث</option><option value="-0.5">−۰٫۵ث</option><option value="0" selected>زمان‌ها: عادی</option><option value="0.5">+۰٫۵ث</option><option value="1">+۱ث</option></select>
   </div>
+  <img id="pCov" class="hide" alt="">
   <h1 id="pTitle" style="direction:ltr;unicode-bidi:plaintext"></h1>
   <button id="vAll" class="hide" style="margin-bottom:8px"></button>
   <div id="lines"></div>
@@ -161,7 +172,7 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
 (function(){
 var $=function(i){return document.getElementById(i)};
 var PLAY='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-var ms=("mediaSession" in navigator)?navigator.mediaSession:null,songs=[],idx=-1,rate=1,au=$("au"),L=[],active=-1,loop=false,showTr=true,offset=0,blobUrl=null,editing=null,curNotes=[],wordMode=true;
+var ms=("mediaSession" in navigator)?navigator.mediaSession:null,songs=[],idx=-1,rate=1,au=$("au"),L=[],active=-1,loop=false,showTr=true,offset=0,blobUrl=null,editing=null,curNotes=[],wordMode=true,coverBlob=null,coverManual=false,coverUrl=null,listUrls=[];
 
 /* ---------- storage (IndexedDB, on this device) ---------- */
 function openDB(){return new Promise(function(res,rej){
@@ -246,15 +257,97 @@ function lineNotes(en){
 function fmt(s){s=Math.max(0,s|0);return (s/60|0)+":"+("0"+s%60).slice(-2)}
 function show(id){["vLib","vForm","vWords","vPlay"].forEach(function(v){$(v).classList.toggle("hide",v!==id)});window.scrollTo(0,0)}
 
+/* ---------- cover art ---------- */
+function toCover(blob){return new Promise(function(res){
+  var u=URL.createObjectURL(blob),im=new Image();
+  im.onload=function(){
+    var k=Math.min(1,600/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),c=document.createElement("canvas");
+    c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+    c.toBlob(function(b){res(b||blob)},"image/jpeg",.85);
+  };
+  im.onerror=function(){URL.revokeObjectURL(u);res(null)};
+  im.src=u;
+})}
+function findImg(b,s,e){for(var i=s;i<Math.min(e-4,s+400);i++){if(b[i]===255&&b[i+1]===216&&b[i+2]===255)return i;if(b[i]===137&&b[i+1]===80&&b[i+2]===78&&b[i+3]===71)return i}return -1}
+function imgBlob(b,i,e){return new Blob([b.slice(i,e)],{type:b[i]===137?"image/png":"image/jpeg"})}
+function id3Cover(file){
+  return file.slice(0,10).arrayBuffer().then(function(h){
+    var b=new Uint8Array(h);
+    if(!(b[0]===73&&b[1]===68&&b[2]===51))return null;
+    var size=((b[6]&127)<<21)|((b[7]&127)<<14)|((b[8]&127)<<7)|(b[9]&127);
+    if(size>25e6)return null;
+    return file.slice(0,10+size).arrayBuffer().then(function(buf){
+      var b=new Uint8Array(buf),dv=new DataView(buf),ver=b[3],fl=b[5],p=10,end=b.length;
+      if(fl&64){var es=ver===4?(((b[10]&127)<<21)|((b[11]&127)<<14)|((b[12]&127)<<7)|(b[13]&127)):dv.getUint32(10)+4;p+=es}
+      while(p+6<=end){
+        if(!b[p])break;
+        var id,fs,hl;
+        if(ver===2){id=String.fromCharCode(b[p],b[p+1],b[p+2]);fs=(b[p+3]<<16)|(b[p+4]<<8)|b[p+5];hl=6}
+        else{id=String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3]);fs=ver===4?(((b[p+4]&127)<<21)|((b[p+5]&127)<<14)|((b[p+6]&127)<<7)|(b[p+7]&127)):dv.getUint32(p+4);hl=10}
+        if(fs<=0||p+hl+fs>end+1)break;
+        if(id==="APIC"||id==="PIC"){
+          var bs=p+hl,be=Math.min(end,p+hl+fs),i=findImg(b,bs,be);
+          if(i>-1)return imgBlob(b,i,be);
+        }
+        p+=hl+fs;
+      }
+      return null;
+    });
+  });
+}
+function mp4Cover(file){
+  var pos=0;
+  function parseMoov(buf){
+    var b=new Uint8Array(buf);
+    for(var i=4;i<b.length-24;i++){
+      if(b[i]===99&&b[i+1]===111&&b[i+2]===118&&b[i+3]===114&&b[i+8]===100&&b[i+9]===97&&b[i+10]===116&&b[i+11]===97){
+        var ds=(b[i+4]<<24|b[i+5]<<16|b[i+6]<<8|b[i+7])>>>0,st=i+20,en=i+4+ds;
+        if(ds>16&&en<=b.length)return imgBlob(b,st,en);
+      }
+    }
+    return null;
+  }
+  function next(){
+    if(pos+8>file.size)return Promise.resolve(null);
+    return file.slice(pos,pos+16).arrayBuffer().then(function(h){
+      var dv=new DataView(h),sz=dv.getUint32(0),t=String.fromCharCode.apply(null,new Uint8Array(h,4,4));
+      if(sz===1&&h.byteLength>=16)sz=dv.getUint32(8)*4294967296+dv.getUint32(12);else if(sz===0)sz=file.size-pos;
+      if(sz<8)return null;
+      if(t==="moov"){if(sz>40e6)return null;return file.slice(pos,pos+sz).arrayBuffer().then(parseMoov)}
+      pos+=sz;return next();
+    });
+  }
+  return next();
+}
+function extractCover(file){
+  return file.slice(4,8).arrayBuffer().then(function(h){
+    var t=String.fromCharCode.apply(null,new Uint8Array(h));
+    return t==="ftyp"?mp4Cover(file):id3Cover(file);
+  }).catch(function(){return null});
+}
+function prevCover(){
+  var im=$("cvPrev"),d=$("cvDel");
+  if(im.dataset.u)URL.revokeObjectURL(im.dataset.u);
+  if(coverBlob){var u=URL.createObjectURL(coverBlob);im.dataset.u=u;im.src=u;im.classList.remove("hide");d.classList.remove("hide")}
+  else{im.dataset.u="";im.removeAttribute("src");im.classList.add("hide");d.classList.add("hide")}
+}
+function makeCov(blob){
+  var el;
+  if(blob){el=document.createElement("img");el.className="cov";el.alt="";var u=URL.createObjectURL(blob);listUrls.push(u);el.src=u}
+  else{el=document.createElement("div");el.className="cov ph";el.textContent="\u266A"}
+  return el;
+}
+
 /* ---------- library ---------- */
 function refresh(){
   tx("readonly",function(s){return s.getAll()}).then(function(all){
     all.sort(function(a,b){return b.added-a.added});songs=all;
+    listUrls.forEach(function(u){URL.revokeObjectURL(u)});listUrls=[];
     var box=$("list");box.innerHTML="";
     if(!all.length){var e=document.createElement("div");e.className="empty";e.textContent="هنوز آهنگی اضافه نکردی. دکمهٔ بالا رو بزن، mp3 و متن رو بده و بقیه‌اش خودکاره.";box.appendChild(e);return}
     all.forEach(function(s){
       var d=document.createElement("div");d.className="song";d.tabIndex=0;
-      var l=document.createElement("div");var b=document.createElement("b");b.textContent=s.name;
+      var l=document.createElement("div");l.className="txt";var b=document.createElement("b");b.textContent=s.name;
       var sm=document.createElement("small");sm.textContent=" "+(pair(s.lrc,s.tr).filter(function(x){return x.en}).length)+" جمله";
       l.appendChild(b);l.appendChild(document.createElement("br"));l.appendChild(sm);
       var ed=document.createElement("button");ed.textContent="ویرایش";
@@ -262,7 +355,8 @@ function refresh(){
       var dl=document.createElement("button");dl.textContent="حذف";dl.className="del";
       dl.onclick=function(e){e.stopPropagation();if(dl.dataset.s){tx("readwrite",function(st){return st.delete(s.id)}).then(refresh)}else{dl.dataset.s=1;dl.textContent="مطمئنی؟";setTimeout(function(){dl.dataset.s="";dl.textContent="حذف"},2500)}};
       var r=document.createElement("div");r.style.cssText="display:flex;gap:6px";r.appendChild(ed);r.appendChild(dl);
-      d.appendChild(l);d.appendChild(r);
+      var lt=document.createElement("div");lt.className="lt";lt.appendChild(makeCov(s.cover));lt.appendChild(l);
+      d.appendChild(lt);d.appendChild(r);
       d.onclick=function(){play(s)};
       d.onkeydown=function(e){if(e.key==="Enter")play(s)};
       box.appendChild(d);
@@ -281,7 +375,7 @@ function counts(){
 }
 function openForm(s){
   editing=s||null;$("fTitle").textContent=s?"ویرایش آهنگ":"آهنگ جدید";
-  $("n").value=s?s.name:"";$("lrc").value=s?s.lrc:"";$("tr").value=s?s.tr:"";$("nt").value=s&&s.notes?s.notes:"";$("vb").value=s&&s.vocab?s.vocab:"";$("f").value="";
+  $("n").value=s?s.name:"";$("lrc").value=s?s.lrc:"";$("tr").value=s?s.tr:"";$("nt").value=s&&s.notes?s.notes:"";$("vb").value=s&&s.vocab?s.vocab:"";$("f").value="";$("cv").value="";coverBlob=s&&s.cover?s.cover:null;coverManual=false;$("cvInfo").textContent="";prevCover();
   $("fname").textContent=s?"فایل فعلی نگه داشته میشه، مگه اینکه فایل جدید انتخاب کنی.":"";
   $("msg").textContent="";counts();show("vForm");
 }
@@ -296,13 +390,27 @@ $("tr").addEventListener("paste",function(){
     counts();
   },0);
 });
-$("f").onchange=function(){var f=$("f").files[0];if(!f)return;$("fname").textContent=f.name;if(!$("n").value)$("n").value=f.name.replace(/\.[^.]+$/,"")};
+$("f").onchange=function(){
+  var f=$("f").files[0];if(!f)return;$("fname").textContent=f.name;if(!$("n").value)$("n").value=f.name.replace(/\.[^.]+$/,"");
+  if(coverManual)return;
+  $("cvInfo").textContent="در حال گشتن دنبال عکس داخل فایل...";
+  extractCover(f).then(function(b){return b?toCover(b):null}).then(function(c){
+    if(coverManual)return;
+    if(c){coverBlob=c;prevCover();$("cvInfo").textContent="عکس آهنگ از داخل فایل برداشته شد."}
+    else $("cvInfo").textContent=coverBlob?"داخل فایل عکسی نبود. عکس قبلی نگه داشته میشه.":"داخل فایل عکسی نبود. اگه خواستی خودت از گالری انتخاب کن."
+  });
+};
+$("cv").onchange=function(){
+  var f=$("cv").files[0];if(!f)return;coverManual=true;$("cvInfo").textContent="";
+  toCover(f).then(function(c){if(c){coverBlob=c;prevCover()}else $("cvInfo").textContent="این فایل عکس معتبر نیست."});
+};
+$("cvDel").onclick=function(){coverBlob=null;coverManual=true;$("cv").value="";$("cvInfo").textContent="";prevCover()};
 $("save").onclick=function(){
   var name=$("n").value.trim(),f=$("f").files[0],lrc=$("lrc").value;
   if(!name){$("msg").textContent="نام آهنگ رو بنویس.";return}
   if(!f&&!editing){$("msg").textContent="فایل آهنگ رو انتخاب کن.";return}
   if(!parseLRC(lrc).length){$("msg").textContent="متن LRC معتبر نیست. هر خط باید مثل [00:12.50] شروع بشه.";return}
-  var o={id:editing?editing.id:Date.now()+"",name:name,lrc:lrc,tr:$("tr").value,notes:$("nt").value,vocab:$("vb").value,audio:f||editing.audio,added:editing?editing.added:Date.now()};
+  var o={id:editing?editing.id:Date.now()+"",name:name,lrc:lrc,tr:$("tr").value,notes:$("nt").value,vocab:$("vb").value,audio:f||editing.audio,cover:coverBlob||null,added:editing?editing.added:Date.now()};
   tx("readwrite",function(s){return s.put(o)}).then(function(){refresh();show("vLib")}).catch(function(){$("msg").textContent="ذخیره نشد. شاید حافظهٔ دستگاه پر یا مرورگر در حالت خصوصی باشه."});
 };
 
@@ -333,6 +441,8 @@ function play(s){
   idx=songs.findIndex(function(x){return x.id===s.id});L=pair(s.lrc,s.tr);curNotes=parseNotes(s.notes);curVocab=parseVocab(s.vocab);var nv=Object.keys(curVocab).length;$("vAll").classList.toggle("hide",!nv);$("vAll").textContent="افزودن لغت‌های این آهنگ به لغت‌های من ("+nv+")";active=-1;offset=0;$("off").value="0";
   if(blobUrl)URL.revokeObjectURL(blobUrl);
   blobUrl=URL.createObjectURL(s.audio);au.src=blobUrl;au.playbackRate=rate;
+  if(coverUrl){URL.revokeObjectURL(coverUrl);coverUrl=null}
+  var pc=$("pCov");if(s.cover){coverUrl=URL.createObjectURL(s.cover);pc.src=coverUrl;pc.classList.remove("hide")}else{pc.removeAttribute("src");pc.classList.add("hide")}
   $("pTitle").textContent=s.name;setMeta(s.name);render();show("vPlay");
 }
 $("back").onclick=function(){au.pause();show("vLib")};
@@ -368,7 +478,7 @@ $("nxt").onclick=function(){if(idx>=0&&idx<songs.length-1){play(songs[idx+1]);au
 /* ---------- lock-screen / notification controls ---------- */
 function setMeta(name){
   if(!ms||typeof MediaMetadata==="undefined")return;
-  try{ms.metadata=new MediaMetadata({title:name,artist:"English Songs",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}
+  try{ms.metadata=new MediaMetadata({title:name,artist:"English Songs",artwork:coverUrl?[{src:coverUrl,sizes:"512x512",type:"image/jpeg"}]:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}
 }
 function msh(a,f){try{ms.setActionHandler(a,f)}catch(e){}}
 if(ms){
@@ -394,7 +504,7 @@ $("exp").onclick=function(){
   libSay("در حال آماده‌سازی...");
   tx("readonly",function(s){return s.getAll()}).then(function(all){
     if(!all.length&&!W.length){libSay("چیزی برای پشتیبان‌گیری نیست.");return}
-    return Promise.all(all.map(function(o){return toB64(o.audio).then(function(d){return{id:o.id,name:o.name,lrc:o.lrc,tr:o.tr,notes:o.notes||"",vocab:o.vocab||"",added:o.added,data:d}})})).then(function(list){
+    return Promise.all(all.map(function(o){return Promise.all([toB64(o.audio),o.cover?toB64(o.cover):Promise.resolve(null)]).then(function(r){return{id:o.id,name:o.name,lrc:o.lrc,tr:o.tr,notes:o.notes||"",vocab:o.vocab||"",added:o.added,data:r[0],cover:r[1]}})})).then(function(list){
       var blob=new Blob([JSON.stringify({v:1,songs:list,words:W})],{type:"application/json"});
       var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="english-songs-backup.json";
       document.body.appendChild(a);a.click();a.remove();
@@ -410,7 +520,9 @@ $("impf").onchange=function(){
     var o=JSON.parse(t),list=o.songs||[],n=0;(o.words||[]).forEach(function(x){if(x&&x.w&&findW(x.w)<0)W.push(x)});saveW();
     return list.reduce(function(p,x){return p.then(function(){
       return fetch(x.data).then(function(r){return r.blob()}).then(function(b){
-        return tx("readwrite",function(s){return s.put({id:x.id,name:x.name,lrc:x.lrc,tr:x.tr,notes:x.notes||"",vocab:x.vocab||"",added:x.added,audio:b})});
+        return (x.cover?fetch(x.cover).then(function(r){return r.blob()}).catch(function(){return null}):Promise.resolve(null)).then(function(cv){
+          return tx("readwrite",function(s){return s.put({id:x.id,name:x.name,lrc:x.lrc,tr:x.tr,notes:x.notes||"",vocab:x.vocab||"",added:x.added,audio:b,cover:cv})});
+        });
       }).then(function(){n++});
     })},Promise.resolve()).then(function(){libSay(n+" آهنگ بازگردانی شد.");refresh()});
   }).catch(function(){libSay("فایل پشتیبان معتبر نیست.")});
