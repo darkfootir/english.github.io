@@ -59,6 +59,9 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
 .ic.on{color:var(--acc)}
 .ic.big{width:56px;height:56px;background:var(--acc);color:var(--on)}
 .ic.big svg{width:30px;height:30px}
+.nb{font-size:12px;padding:3px 10px;margin-top:6px;color:var(--acc);background:transparent;border-radius:999px}
+.note{margin-top:6px;padding:8px 10px;border-inline-start:3px solid var(--acc);background:var(--bg);border-radius:8px;font-size:14px;line-height:1.9;color:var(--ink)}
+.note b{direction:ltr;unicode-bidi:isolate;color:var(--acc);font-weight:600}
 </style>
 </head>
 <body>
@@ -85,6 +88,8 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
     <textarea id="lrc" placeholder="[00:12.50] ..."></textarea>
     <label for="tr">ترجمهٔ فارسی: کل متن رو یکجا paste کن. اگه بالای هر ترجمه انگلیسیش هم هست، مشکلی نیست و سایت فقط خط‌های فارسی رو برمی‌داره</label>
     <textarea id="tr" class="fa"></textarea>
+    <label for="nt">نکته‌ها (اختیاری): هر خط به شکل «عبارت = توضیح». سایت عبارت رو خودش توی جمله‌ها پیدا می‌کنه. نکته‌های رایج مثل gonna و wanna و ain't خودکار پیدا میشن و لازم نیست بنویسی</label>
+    <textarea id="nt" placeholder="take it slow = آروم‌آروم پیش رفتن"></textarea>
     <div id="cnt"></div>
     <div class="row" style="margin-top:10px">
       <button class="main" id="save">ذخیره</button>
@@ -124,7 +129,7 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
 (function(){
 var $=function(i){return document.getElementById(i)};
 var PLAY='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-var ms=("mediaSession" in navigator)?navigator.mediaSession:null,songs=[],idx=-1,rate=1,au=$("au"),L=[],active=-1,loop=false,showTr=true,offset=0,blobUrl=null,editing=null;
+var ms=("mediaSession" in navigator)?navigator.mediaSession:null,songs=[],idx=-1,rate=1,au=$("au"),L=[],active=-1,loop=false,showTr=true,offset=0,blobUrl=null,editing=null,curNotes=[];
 
 /* ---------- storage (IndexedDB, on this device) ---------- */
 function openDB(){return new Promise(function(res,rej){
@@ -157,6 +162,54 @@ function parseTr(txt){
 function pair(lrc,tr){
   var raw=parseLRC(lrc),t=parseTr(tr),k=0;
   return raw.map(function(r){var o={t:r.t,en:r.en,fa:""};if(r.en&&k<t.length)o.fa=t[k++];return o});
+}
+/* ---------- notes: built-in slang + per-song ---------- */
+var DICT=[
+["gonna|gon'","= going to؛ برای قصد یا آینده. I'm gonna go یعنی «می‌خوام برم»."],
+["wanna","= want to (می‌خوام / می‌خوای)."],
+["gotta","= have got to / have to (باید)."],
+["lemme","= let me (بذار...)."],
+["gimme","= give me (بهم بده)."],
+["kinda","= kind of (یه جورایی، تا حدی)."],
+["sorta","= sort of (یه جورایی)."],
+["dunno","= don't know (نمی‌دونم)."],
+["ain't","محاوره‌ای؛ جای am not / isn't / aren't / hasn't / haven't. در نوشتار رسمی استفاده نمیشه."],
+["y'all","= you all (شما همه). بیشتر در جنوب آمریکا."],
+["'?cause|cuz|'cos","= because (چون)."],
+["'em","= them (اون‌ها رو)."],
+["outta","= out of (بیرونِ، از...)."],
+["lotta","= a lot of (خیلی)."],
+["coulda|shoulda|woulda","= could have / should have / would have. صورت محاوره‌ای have، نه of."],
+["tryna","= trying to (دارم سعی می‌کنم)."],
+["finna","= fixing to؛ یعنی «می‌خوام کم‌کم...»، نزدیک به going to (محاوره‌ای آمریکایی)."],
+["imma","= I'm going to (می‌خوام...)."],
+["nah","= no (نه)، محاوره‌ای."],
+["c'mon","= come on (بیا دیگه / زود باش)."],
+["whatcha","= what are you / what do you (چی داری... / چی...)."],
+["'til","= until (تا وقتی که)."],
+["ya","= you (تو / شما)، محاوره‌ای."],
+["[a-z]+in'","= -ing با حذف g؛ مثل talkin' = talking. فقط تلفظ محاوره‌ایه."]
+].map(function(x){return{r:new RegExp("(?:^|[^a-z'])("+x[0]+")(?=$|[^a-z'])","i"),t:x[1]}});
+function norm(x){return x.replace(/[\u2018\u2019\u02BC`\u00B4]/g,"'")}
+function parseNotes(txt){
+  var out=[];
+  (txt||"").split(/\r?\n/).forEach(function(row){
+    var i=row.indexOf("=");if(i<1)return;
+    var w=row.slice(0,i).trim(),t=row.slice(i+1).trim();
+    if(w&&t)out.push({k:norm(w).toLowerCase(),w:w,t:t});
+  });
+  return out;
+}
+function lineNotes(en){
+  var s=norm(en),low=s.toLowerCase(),out=[];
+  curNotes.forEach(function(n){if(low.indexOf(n.k)>-1)out.push({w:n.w,t:n.t})});
+  DICT.forEach(function(d){
+    var m=d.r.exec(s);if(!m)return;
+    var w=m[1].toLowerCase();
+    if(curNotes.some(function(n){return n.k.indexOf(w)>-1}))return;
+    out.push({w:m[1],t:d.t});
+  });
+  return out;
 }
 function fmt(s){s=Math.max(0,s|0);return (s/60|0)+":"+("0"+s%60).slice(-2)}
 function show(id){["vLib","vForm","vPlay"].forEach(function(v){$(v).classList.toggle("hide",v!==id)});window.scrollTo(0,0)}
@@ -196,7 +249,7 @@ function counts(){
 }
 function openForm(s){
   editing=s||null;$("fTitle").textContent=s?"ویرایش آهنگ":"آهنگ جدید";
-  $("n").value=s?s.name:"";$("lrc").value=s?s.lrc:"";$("tr").value=s?s.tr:"";$("f").value="";
+  $("n").value=s?s.name:"";$("lrc").value=s?s.lrc:"";$("tr").value=s?s.tr:"";$("nt").value=s&&s.notes?s.notes:"";$("f").value="";
   $("fname").textContent=s?"فایل فعلی نگه داشته میشه، مگه اینکه فایل جدید انتخاب کنی.":"";
   $("msg").textContent="";counts();show("vForm");
 }
@@ -217,7 +270,7 @@ $("save").onclick=function(){
   if(!name){$("msg").textContent="نام آهنگ رو بنویس.";return}
   if(!f&&!editing){$("msg").textContent="فایل آهنگ رو انتخاب کن.";return}
   if(!parseLRC(lrc).length){$("msg").textContent="متن LRC معتبر نیست. هر خط باید مثل [00:12.50] شروع بشه.";return}
-  var o={id:editing?editing.id:Date.now()+"",name:name,lrc:lrc,tr:$("tr").value,audio:f||editing.audio,added:editing?editing.added:Date.now()};
+  var o={id:editing?editing.id:Date.now()+"",name:name,lrc:lrc,tr:$("tr").value,notes:$("nt").value,audio:f||editing.audio,added:editing?editing.added:Date.now()};
   tx("readwrite",function(s){return s.put(o)}).then(function(){refresh();show("vLib")}).catch(function(){$("msg").textContent="ذخیره نشد. شاید حافظهٔ دستگاه پر یا مرورگر در حالت خصوصی باشه."});
 };
 
@@ -229,19 +282,28 @@ function render(){
     var d=document.createElement("div");d.className="ln";d.tabIndex=0;d.dataset.i=i;
     var e=document.createElement("div");e.className="en";e.textContent=l.en;
     var f=document.createElement("div");f.className="fa";f.textContent=l.fa||"";
-    d.appendChild(e);d.appendChild(f);box.appendChild(d);
+    d.appendChild(e);d.appendChild(f);
+    var ns=lineNotes(l.en);
+    if(ns.length){
+      var b=document.createElement("button");b.className="nb";b.textContent="نکته‌ها ("+ns.length+")";
+      var nb=document.createElement("div");nb.className="note hide";
+      ns.forEach(function(n){var p=document.createElement("div"),w=document.createElement("b");w.textContent=n.w;p.appendChild(w);p.appendChild(document.createTextNode(" : "+n.t));nb.appendChild(p)});
+      b.onclick=function(ev){ev.stopPropagation();nb.classList.toggle("hide")};
+      d.appendChild(b);d.appendChild(nb);
+    }
+    box.appendChild(d);
   });
 }
 function play(s){
-  idx=songs.findIndex(function(x){return x.id===s.id});L=pair(s.lrc,s.tr);active=-1;offset=0;$("off").value="0";
+  idx=songs.findIndex(function(x){return x.id===s.id});L=pair(s.lrc,s.tr);curNotes=parseNotes(s.notes);active=-1;offset=0;$("off").value="0";
   if(blobUrl)URL.revokeObjectURL(blobUrl);
   blobUrl=URL.createObjectURL(s.audio);au.src=blobUrl;au.playbackRate=rate;
   $("pTitle").textContent=s.name;setMeta(s.name);render();show("vPlay");
 }
 $("back").onclick=function(){au.pause();show("vLib")};
 function start(i){var l=L[i];if(!l)return;au.currentTime=Math.max(0,l.t+offset);au.play()}
-$("lines").addEventListener("click",function(e){var d=e.target.closest(".ln");if(d)start(+d.dataset.i)});
-$("lines").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var d=e.target.closest(".ln");if(d){e.preventDefault();start(+d.dataset.i)}}});
+$("lines").addEventListener("click",function(e){if(e.target.closest(".nb,.note"))return;var d=e.target.closest(".ln");if(d)start(+d.dataset.i)});
+$("lines").addEventListener("keydown",function(e){if(e.target.closest(".nb,.note"))return;if(e.key==="Enter"||e.key===" "){var d=e.target.closest(".ln");if(d){e.preventDefault();start(+d.dataset.i)}}});
 function endOf(i){for(var j=i+1;j<L.length;j++)if(L[j].en)return L[j].t+offset;return au.duration||1e9}
 function idxAt(t){var r=-1;for(var i=0;i<L.length;i++){if(L[i].en&&L[i].t+offset<=t+0.05)r=i;else if(L[i].t+offset>t)break}return r}
 function tick(){
@@ -297,7 +359,7 @@ $("exp").onclick=function(){
   libSay("در حال آماده‌سازی...");
   tx("readonly",function(s){return s.getAll()}).then(function(all){
     if(!all.length){libSay("آهنگی برای پشتیبان‌گیری نیست.");return}
-    return Promise.all(all.map(function(o){return toB64(o.audio).then(function(d){return{id:o.id,name:o.name,lrc:o.lrc,tr:o.tr,added:o.added,data:d}})})).then(function(list){
+    return Promise.all(all.map(function(o){return toB64(o.audio).then(function(d){return{id:o.id,name:o.name,lrc:o.lrc,tr:o.tr,notes:o.notes||"",added:o.added,data:d}})})).then(function(list){
       var blob=new Blob([JSON.stringify({v:1,songs:list})],{type:"application/json"});
       var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="english-songs-backup.json";
       document.body.appendChild(a);a.click();a.remove();
@@ -313,7 +375,7 @@ $("impf").onchange=function(){
     var o=JSON.parse(t),list=o.songs||[],n=0;
     return list.reduce(function(p,x){return p.then(function(){
       return fetch(x.data).then(function(r){return r.blob()}).then(function(b){
-        return tx("readwrite",function(s){return s.put({id:x.id,name:x.name,lrc:x.lrc,tr:x.tr,added:x.added,audio:b})});
+        return tx("readwrite",function(s){return s.put({id:x.id,name:x.name,lrc:x.lrc,tr:x.tr,notes:x.notes||"",added:x.added,audio:b})});
       }).then(function(){n++});
     })},Promise.resolve()).then(function(){libSay(n+" آهنگ بازگردانی شد.");refresh()});
   }).catch(function(){libSay("فایل پشتیبان معتبر نیست.")});
