@@ -43,6 +43,16 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
 .t{font-size:12px;color:var(--mute);direction:ltr}
 #msg,#cnt{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.8}
 .warn{color:var(--bad)!important}
+.ln,.ln .en,.ln .fa{transition:background .45s ease,border-color .45s ease,color .45s ease}
+.ln .en{opacity:.75;transition:opacity .45s ease,color .45s ease}.ln.on .en{opacity:1}
+.seekrow{display:flex;align-items:center;gap:10px;direction:ltr}
+.ctl{display:flex;align-items:center;justify-content:space-between;direction:ltr;margin-top:6px}
+.ic{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:transparent;border-radius:50%;color:var(--ink)}
+.ic svg{width:26px;height:26px}
+.ic.txt{font-size:14px;font-weight:600;color:var(--mute)}
+.ic.on{color:var(--acc)}
+.ic.big{width:56px;height:56px;background:var(--acc);color:var(--on)}
+.ic.big svg{width:30px;height:30px}
 </style>
 </head>
 <body>
@@ -81,20 +91,21 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
   <div class="row" style="margin-top:14px">
     <button id="back">بازگشت</button>
     <button id="tg">ترجمه: روشن</button>
-    <button id="lp">تکرار جمله: خاموش</button>
+    <select id="off" aria-label="offset"><option value="-1">زمان‌ها −۱ث</option><option value="-0.5">−۰٫۵ث</option><option value="0" selected>زمان‌ها: عادی</option><option value="0.5">+۰٫۵ث</option><option value="1">+۱ث</option></select>
   </div>
   <h1 id="pTitle" style="direction:ltr;unicode-bidi:plaintext"></h1>
   <div id="lines"></div>
   <div id="bar">
     <div class="in">
-      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="موقعیت آهنگ">
-      <div class="row">
-        <span class="t" id="cur">0:00</span>
-        <button class="main" id="pp">پخش</button>
-        <button id="b5">۵− ثانیه</button>
-        <select id="sp" aria-label="سرعت"><option value="0.6">۰٫۶×</option><option value="0.75">۰٫۷۵×</option><option value="0.9">۰٫۹×</option><option value="1" selected>۱×</option></select>
-        <select id="off" aria-label="جابه‌جایی زمان‌ها"><option value="-1">زمان‌ها −۱ث</option><option value="-0.5">−۰٫۵ث</option><option value="0" selected>زمان‌ها: عادی</option><option value="0.5">+۰٫۵ث</option><option value="1">+۱ث</option></select>
-        <span class="t" id="dur">0:00</span>
+      <div class="seekrow"><span class="t" id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span class="t" id="dur">0:00</span></div>
+      <div class="ctl">
+        <button class="ic txt" id="sp" aria-label="Speed">1×</button>
+        <button class="ic" id="prv" aria-label="Previous song"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM9.5 12L18 18V6z"/></svg></button>
+        <button class="ic" id="b10" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="16" font-size="7" font-weight="700" text-anchor="middle">10</text></svg></button>
+        <button class="ic big" id="pp" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="ic" id="f10" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><g transform="translate(24,0) scale(-1,1)"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></g><text x="12" y="16" font-size="7" font-weight="700" text-anchor="middle">10</text></svg></button>
+        <button class="ic" id="nxt" aria-label="Next song"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM14.5 12L6 18V6z"/></svg></button>
+        <button class="ic" id="lp" aria-label="Repeat line"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/><text x="12" y="15" font-size="7" font-weight="700" text-anchor="middle">1</text></svg></button>
       </div>
     </div>
   </div>
@@ -104,7 +115,8 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var au=$("au"),L=[],active=-1,loop=false,showTr=true,offset=0,blobUrl=null,editing=null;
+var PLAY='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+var songs=[],idx=-1,rate=1,au=$("au"),L=[],active=-1,loop=false,showTr=true,offset=0,blobUrl=null,editing=null;
 
 /* ---------- storage (IndexedDB, on this device) ---------- */
 function openDB(){return new Promise(function(res,rej){
@@ -144,7 +156,7 @@ function show(id){["vLib","vForm","vPlay"].forEach(function(v){$(v).classList.to
 /* ---------- library ---------- */
 function refresh(){
   tx("readonly",function(s){return s.getAll()}).then(function(all){
-    all.sort(function(a,b){return b.added-a.added});
+    all.sort(function(a,b){return b.added-a.added});songs=all;
     var box=$("list");box.innerHTML="";
     if(!all.length){var e=document.createElement("div");e.className="empty";e.textContent="هنوز آهنگی اضافه نکردی. دکمهٔ بالا رو بزن، mp3 و متن رو بده و بقیه‌اش خودکاره.";box.appendChild(e);return}
     all.forEach(function(s){
@@ -213,9 +225,9 @@ function render(){
   });
 }
 function play(s){
-  L=pair(s.lrc,s.tr);active=-1;offset=0;$("off").value="0";
+  idx=songs.findIndex(function(x){return x.id===s.id});L=pair(s.lrc,s.tr);active=-1;offset=0;$("off").value="0";
   if(blobUrl)URL.revokeObjectURL(blobUrl);
-  blobUrl=URL.createObjectURL(s.audio);au.src=blobUrl;au.playbackRate=+$("sp").value;
+  blobUrl=URL.createObjectURL(s.audio);au.src=blobUrl;au.playbackRate=rate;
   $("pTitle").textContent=s.name;render();show("vPlay");
 }
 $("back").onclick=function(){au.pause();show("vLib")};
@@ -230,20 +242,23 @@ function tick(){
   if(i!==active){
     var old=document.querySelector(".ln.on");if(old)old.classList.remove("on");
     active=i;
-    if(i>=0){var el=document.querySelector('.ln[data-i="'+i+'"]');if(el){el.classList.add("on");el.scrollIntoView({block:"center",behavior:"smooth"})}}
+    if(i>=0){var el=document.querySelector('.ln[data-i="'+i+'"]');if(el){el.classList.add("on");window.scrollTo({top:Math.max(0,window.scrollY+el.getBoundingClientRect().top-window.innerHeight*0.28),behavior:"smooth"})}}
   }
 }
 au.addEventListener("timeupdate",function(){tick();$("cur").textContent=fmt(au.currentTime);if(au.duration)$("seek").value=au.currentTime/au.duration*1000});
 au.addEventListener("loadedmetadata",function(){$("dur").textContent=fmt(au.duration)});
-au.addEventListener("play",function(){$("pp").textContent="توقف"});
-au.addEventListener("pause",function(){$("pp").textContent="پخش"});
+au.addEventListener("play",function(){$("pp").innerHTML=PAUSE});
+au.addEventListener("pause",function(){$("pp").innerHTML=PLAY});
 $("pp").onclick=function(){au.paused?au.play():au.pause()};
-$("b5").onclick=function(){au.currentTime=Math.max(0,au.currentTime-5)};
+$("b10").onclick=function(){au.currentTime=Math.max(0,au.currentTime-10)};
+$("f10").onclick=function(){au.currentTime=Math.min(au.duration||1e9,au.currentTime+10)};
 $("seek").oninput=function(){if(au.duration)au.currentTime=$("seek").value/1000*au.duration};
-$("sp").onchange=function(){au.playbackRate=+$("sp").value};
+$("sp").onclick=function(){var r=[0.6,0.75,0.9,1],i=(r.indexOf(rate)+1)%r.length;rate=r[i];au.playbackRate=rate;$("sp").textContent=(rate===1?"1":rate)+"×"};
 $("off").onchange=function(){offset=+$("off").value;active=-2;tick()};
 $("tg").onclick=function(){showTr=!showTr;$("tg").textContent="ترجمه: "+(showTr?"روشن":"خاموش");$("lines").className=showTr?"":"noTr"};
-$("lp").onclick=function(){loop=!loop;$("lp").textContent="تکرار جمله: "+(loop?"روشن":"خاموش")};
+$("lp").onclick=function(){loop=!loop;$("lp").classList.toggle("on",loop)};
+$("prv").onclick=function(){if(au.currentTime>3||idx<=0){au.currentTime=0}else{play(songs[idx-1]);au.play()}};
+$("nxt").onclick=function(){if(idx>=0&&idx<songs.length-1){play(songs[idx+1]);au.play()}};
 
 refresh();
 })();
