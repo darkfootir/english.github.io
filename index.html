@@ -62,7 +62,9 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
 .nb{font-size:12px;padding:3px 10px;margin-top:6px;color:var(--acc);background:transparent;border-radius:999px}
 .note{margin-top:6px;padding:8px 10px;border-inline-start:3px solid var(--acc);background:var(--bg);border-radius:8px;font-size:14px;line-height:1.9;color:var(--ink)}
 .note b{direction:ltr;unicode-bidi:isolate;color:var(--acc);font-weight:600}
-#lines.wm .w{text-decoration:underline dotted;text-decoration-color:var(--mute);text-underline-offset:5px}
+.w.sel{background:rgba(94,234,212,.28);border-radius:5px;box-shadow:0 0 0 2px rgba(94,234,212,.28)}
+.good{color:var(--acc)}.miss{color:var(--bad);text-decoration:underline}
+.bar7{display:flex;align-items:flex-end;gap:6px;height:110px;direction:ltr}.bar7 div{flex:1;text-align:center;font-size:11px;color:var(--mute)}.bar7 i{display:block;background:var(--acc);border-radius:5px 5px 0 0;margin:2px auto 0;width:70%}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end}
 .sh{background:var(--panel);width:100%;max-width:640px;margin:0 auto;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .opt{display:block;width:100%;margin-top:8px;padding:12px;text-align:start}
@@ -83,6 +85,8 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
   <h1>یادگیری انگلیسی با آهنگ</h1>
   <button class="main" id="addBtn" style="width:100%;margin-bottom:8px">افزودن آهنگ جدید</button>
   <button id="wBtn" style="width:100%;margin-bottom:12px">لغت‌های من و تمرین (<span id="wn">0</span>)</button>
+  <div class="row" style="margin-bottom:12px;justify-content:flex-start"><button id="labBtn" class="main">تمرین گوش</button><button id="stBtn">آمار من</button></div>
+  <div id="bk" class="card hide"><div id="bkT" style="font-size:14px;line-height:1.8"></div><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="main" id="bkGo">پشتیبان‌گیری</button><button id="bkLater">بعداً</button></div></div>
   <div class="row" style="margin-bottom:12px"><button id="exp">پشتیبان‌گیری</button><button id="imp">بازگردانی</button><input type="file" id="impf" accept=".json,application/json" class="hide"></div>
   <div id="libMsg" style="font-size:13px;color:var(--mute);margin-bottom:10px;line-height:1.8"></div>
   <div id="list"></div>
@@ -127,6 +131,18 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
   <div id="wList"></div>
 </section>
 
+<section id="vLab" class="hide">
+  <div class="row" style="margin-top:14px"><button id="lBack">بازگشت</button></div>
+  <h1>تمرین گوش</h1>
+  <div id="lPick"></div>
+  <div id="lMain" class="card hide"></div>
+</section>
+<section id="vStats" class="hide">
+  <div class="row" style="margin-top:14px"><button id="stBack">بازگشت</button></div>
+  <h1>آمار من</h1>
+  <div id="stBox"></div>
+</section>
+
 <div id="sheet" class="hide"><div class="sh">
   <div class="row"><b id="sw" dir="ltr" style="font-size:22px"></b><button id="sX">بستن</button></div>
   <div id="sCtx" class="t" style="margin:6px 0"></div>
@@ -149,6 +165,7 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
   </div>
   <img id="pCov" class="hide" alt="">
   <h1 id="pTitle" style="direction:ltr;unicode-bidi:plaintext"></h1>
+  <div id="rsm" class="t hide" style="direction:rtl;margin:-6px 0 8px"></div>
   <button id="vAll" class="hide" style="margin-bottom:8px"></button>
   <div id="lines"></div>
   <div id="bar">
@@ -255,7 +272,7 @@ function lineNotes(en){
   return out;
 }
 function fmt(s){s=Math.max(0,s|0);return (s/60|0)+":"+("0"+s%60).slice(-2)}
-function show(id){["vLib","vForm","vWords","vPlay"].forEach(function(v){$(v).classList.toggle("hide",v!==id)});window.scrollTo(0,0)}
+function show(id){["vLib","vForm","vWords","vPlay","vLab","vStats"].forEach(function(v){$(v).classList.toggle("hide",v!==id)});window.scrollTo(0,0)}
 
 /* ---------- cover art ---------- */
 function toCover(blob){return new Promise(function(res){
@@ -341,7 +358,7 @@ function makeCov(blob){
 /* ---------- library ---------- */
 function refresh(){
   tx("readonly",function(s){return s.getAll()}).then(function(all){
-    all.sort(function(a,b){return b.added-a.added});songs=all;
+    all.sort(function(a,b){return b.added-a.added});songs=all;bkCheck(all.length);
     listUrls.forEach(function(u){URL.revokeObjectURL(u)});listUrls=[];
     var box=$("list");box.innerHTML="";
     if(!all.length){var e=document.createElement("div");e.className="empty";e.textContent="هنوز آهنگی اضافه نکردی. دکمهٔ بالا رو بزن، mp3 و متن رو بده و بقیه‌اش خودکاره.";box.appendChild(e);return}
@@ -443,7 +460,7 @@ function play(s){
   blobUrl=URL.createObjectURL(s.audio);au.src=blobUrl;au.playbackRate=rate;
   if(coverUrl){URL.revokeObjectURL(coverUrl);coverUrl=null}
   var pc=$("pCov");if(s.cover){coverUrl=URL.createObjectURL(s.cover);pc.src=coverUrl;pc.classList.remove("hide")}else{pc.removeAttribute("src");pc.classList.add("hide")}
-  $("pTitle").textContent=s.name;setMeta(s.name);render();show("vPlay");
+  $("pTitle").textContent=s.name;setMeta(s.name);render();show("vPlay");resumeFor(s);
 }
 $("back").onclick=function(){au.pause();show("vLib")};
 function start(i){var l=L[i];if(!l)return;au.currentTime=Math.max(0,l.t+offset);au.play()}
@@ -497,6 +514,154 @@ au.addEventListener("timeupdate",function(){
   try{ms.setPositionState({duration:au.duration,playbackRate:au.playbackRate||1,position:Math.min(au.currentTime,au.duration)})}catch(e){}
 });
 
+/* ---------- stats, resume, backup reminder ---------- */
+function lget(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function mk(p,t,txt,cls){var n=document.createElement(t);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;if(p)p.appendChild(n);return n}
+function dkey(off){var d=new Date();d.setDate(d.getDate()-(off||0));return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+var ST=lget("eli_stats",{d:{},s:{}});
+function stDay(){var o=ST.d[dkey()]||(ST.d[dkey()]={});o.lines=o.lines||0;o.acc=o.acc||0;o.q=o.q||0;o.sec=o.sec||0;return o}
+function stSong(id,n){var o=ST.s[id]||(ST.s[id]={});o.n=n||o.n;o.sec=o.sec||0;o.lines=o.lines||0;o.acc=o.acc||0;return o}
+function stSave(){lset("eli_stats",ST)}
+var posT=0,lastT=0,secBuf=0;
+au.addEventListener("timeupdate",function(){
+  var t=au.currentTime,s=songs[idx];if(au.paused||!s){lastT=t;return}
+  var d=t-lastT;lastT=t;
+  if(d>0&&d<2){secBuf+=d;if(secBuf>=10){stDay().sec+=secBuf;stSong(s.id,s.name).sec+=secBuf;secBuf=0;stSave()}}
+  if(Date.now()-posT>3000){posT=Date.now();var P=lget("eli_pos",{});P[s.id]=t;lset("eli_pos",P)}
+});
+au.addEventListener("ended",function(){var s=songs[idx];if(!s)return;var P=lget("eli_pos",{});delete P[s.id];lset("eli_pos",P)});
+function resumeFor(s){
+  var r=lget("eli_pos",{})[s.id],b=$("rsm");b.classList.add("hide");
+  if(!(r>3))return;
+  au.addEventListener("loadedmetadata",function(){if(au.duration&&r<au.duration-5)au.currentTime=r},{once:true});
+  b.textContent="ادامه از "+fmt(r)+"  ";var bt=mk(b,"button","از اول","nb");bt.onclick=function(){au.currentTime=0;b.classList.add("hide")};b.classList.remove("hide");
+}
+function bkCheck(n){
+  var b=$("bk");if(!n){b.classList.add("hide");return}
+  var f=lget("eli_first",0);if(!f){f=Date.now();lset("eli_first",f)}
+  var lb=lget("eli_bk",0),last=lb||f,sn=lget("eli_snooze",0),day=864e5,now=Date.now();
+  if(now-last>7*day&&now-sn>2*day){
+    $("bkT").textContent=(lb?"از آخرین پشتیبان‌گیری "+Math.floor((now-last)/day)+" روز گذشته.":"هنوز از آهنگ‌ها و لغت‌هات پشتیبان نگرفتی.")+" اگه مرورگر دیتا رو پاک کنه همه‌چیز از بین میره.";
+    b.classList.remove("hide");
+  }else b.classList.add("hide");
+}
+$("bkGo").onclick=function(){$("exp").onclick()};
+$("bkLater").onclick=function(){lset("eli_snooze",Date.now());$("bk").classList.add("hide")};
+
+/* ---------- listening lab ---------- */
+var LB=null,la=new Audio(),laUrl=null,laT=null,WK=lget("eli_weak",{});
+function fixIn(w){return w.replace(/in'$/,"ing")}
+function tokz(x){return (norm(x).toLowerCase().match(/[a-z0-9']+/g)||[]).map(fixIn)}
+function cmpWords(t,u){
+  var n=t.length,m=u.length,d=[],i,j;for(i=0;i<=n;i++)d.push(new Array(m+1).fill(0));
+  for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)d[i][j]=t[i]===u[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  var ok=new Array(n).fill(false),a=0,b=0;
+  while(a<n&&b<m){if(t[a]===u[b]){ok[a]=true;a++;b++}else if(d[a+1][b]>=d[a][b+1])a++;else b++}
+  return ok;
+}
+function labEndOf(i){for(var j=i+1;j<LB.L.length;j++)if(LB.L[j].en)return Math.min(LB.L[j].t,LB.L[i].t+14);return LB.L[i].t+8}
+function labPlay(i,r){
+  clearInterval(laT);var e=labEndOf(i);la.playbackRate=r;la.currentTime=Math.max(0,LB.L[i].t-0.05);la.play().catch(function(){});
+  laT=setInterval(function(){if(la.currentTime>=e||la.paused){clearInterval(laT);la.pause()}},25);
+}
+function labPick(){
+  la.pause();clearInterval(laT);$("lMain").classList.add("hide");var p=$("lPick");p.classList.remove("hide");p.innerHTML="";
+  mk(p,"div","یه جمله رو بدون دیدن متنش می‌شنوی و می‌نویسی. اپ کلمه‌به‌کلمه با متن اصلی مقایسه می‌کنه. راهنما نمره رو کم می‌کنه، و جمله‌های ضعیف ذخیره میشن تا بعداً فقط همون‌ها رو مرور کنی.","t").style.cssText="direction:rtl;line-height:1.9;margin-bottom:10px";
+  if(!songs.length){mk(p,"div","اول یه آهنگ اضافه کن.","empty");return}
+  songs.forEach(function(s){
+    var c=mk(p,"div",null,"card"),b=mk(c,"b",s.name);b.style.cssText="direction:ltr;unicode-bidi:plaintext;display:block;margin-bottom:8px";
+    var r=mk(c,"div",null,"row");r.style.justifyContent="flex-start";
+    mk(r,"button","شروع","main").onclick=function(){labStart(s,false,false)};
+    mk(r,"button","ترتیب شانسی").onclick=function(){labStart(s,false,true)};
+    var w=(WK[s.id]||[]).length;if(w)mk(r,"button","جمله‌های ضعیف ("+w+")").onclick=function(){labStart(s,true,true)};
+  });
+}
+function labStart(s,weak,rnd){
+  au.pause();var ls=pair(s.lrc,s.tr),ids=[];ls.forEach(function(l,i){if(l.en)ids.push(i)});
+  if(weak)ids=ids.filter(function(i){return (WK[s.id]||[]).indexOf(i)>-1});
+  if(rnd)shuf(ids);
+  LB={s:s,L:ls,ids:ids,k:0,tot:0,n:0,combo:0,best:0};
+  if(laUrl)URL.revokeObjectURL(laUrl);laUrl=URL.createObjectURL(s.audio);la.src=laUrl;
+  labNext();
+}
+function labNext(){
+  var c=$("lMain");c.innerHTML="";c.classList.remove("hide");$("lPick").classList.add("hide");
+  if(LB.k>=LB.ids.length){labEnd();return}
+  var i=LB.ids[LB.k],l=LB.L[i],hint=0,words=l.en.match(/[A-Za-z0-9\u2019']+/g)||[];
+  var top=mk(c,"div",null,"row");mk(top,"span","جمله "+(LB.k+1)+" از "+LB.ids.length,"t");mk(top,"span",LB.combo>1?LB.combo+" درست پشت‌سرهم 🔥":"","t");
+  var r1=mk(c,"div",null,"row");r1.style.cssText="justify-content:flex-start;margin:10px 0";
+  mk(r1,"button","▶ پخش","main").onclick=function(){labPlay(i,1)};
+  mk(r1,"button","🐢 آهسته").onclick=function(){labPlay(i,0.6)};
+  var bh=mk(r1,"button","راهنما");
+  var hb=mk(c,"div",null,"t");hb.style.cssText="direction:ltr;text-align:left;font-size:16px;letter-spacing:1px;margin-bottom:6px;word-spacing:6px";
+  bh.onclick=function(){
+    if(hint>=2)return;hint++;
+    hb.textContent=words.map(function(w){return hint===1?w.replace(/./g,"_"):w[0]+w.slice(1).replace(/./g,"_")}).join(" ");
+    if(hint===2)bh.disabled=true;
+  };
+  var ta=mk(c,"textarea");ta.dir="ltr";ta.style.height="70px";ta.placeholder="آنچه شنیدی رو بنویس...";ta.autocomplete="off";ta.spellcheck=false;ta.setAttribute("autocapitalize","off");
+  var r2=mk(c,"div",null,"row");r2.style.marginTop="10px";var bc=mk(r2,"button","بررسی","main"),bs=mk(r2,"button","رد کردن");
+  var res=mk(c,"div");res.style.marginTop="10px";
+  bs.onclick=function(){LB.k++;labNext()};
+  bc.onclick=function(){
+    var v=ta.value.trim();if(!v){res.textContent="اول چیزی که شنیدی رو بنویس.";res.className="t warn";return}
+    var t=tokz(l.en),ok=cmpWords(t,tokz(v)),acc=ok.filter(Boolean).length/Math.max(1,t.length),sc=acc*[1,0.85,0.65][hint];
+    ta.readOnly=true;bc.disabled=true;bs.classList.add("hide");bh.disabled=true;res.innerHTML="";res.className="";
+    LB.tot+=sc;LB.n++;LB.combo=acc>=0.999?LB.combo+1:0;LB.best=Math.max(LB.best,LB.combo);
+    var w=WK[LB.s.id]||(WK[LB.s.id]=[]),p=w.indexOf(i);
+    if(acc<0.7&&p<0)w.push(i);else if(acc>=0.9&&p>-1)w.splice(p,1);
+    lset("eli_weak",WK);
+    var D=stDay();D.lines++;D.acc+=sc;var S=stSong(LB.s.id,LB.s.name);S.lines++;S.acc+=sc;stSave();
+    var ln=mk(res,"div");ln.style.cssText="direction:ltr;text-align:left;font-size:18px;font-weight:600;line-height:1.7";
+    var k=0;l.en.split(/([A-Za-z0-9\u2019']+)/).forEach(function(x,q){if(q%2){mk(ln,"span",x,ok[k++]?"good":"miss")}else if(x)ln.appendChild(document.createTextNode(x))});
+    mk(res,"div","درست: "+Math.round(acc*100)+"٪"+(hint?"  (با راهنما: نمره "+Math.round(sc*100)+"٪)":""),"t").style.margin="6px 0";
+    if(l.fa)mk(res,"div",l.fa).style.cssText="color:var(--acc);line-height:1.8;margin-bottom:8px";
+    var r3=mk(res,"div",null,"row");r3.style.justifyContent="flex-start";
+    mk(r3,"button","▶ بشنو").onclick=function(){labPlay(i,1)};
+    mk(r3,"button","🐢 آهسته").onclick=function(){labPlay(i,0.6)};
+    mk(r3,"button",LB.k+1<LB.ids.length?"بعدی":"پایان","main").onclick=function(){LB.k++;labNext()};
+    labPlay(i,1);
+  };
+  labPlay(i,1);
+}
+function labEnd(){
+  var c=$("lMain");c.innerHTML="";la.pause();clearInterval(laT);
+  mk(c,"h1",LB.n?"نتیجه: "+Math.round(LB.tot/LB.n*100)+"٪":"تمرین تموم شد").style.marginTop="0";
+  mk(c,"div","جمله‌های تمرین‌شده: "+LB.n+"   بهترین ردیف درست: "+LB.best,"t");
+  var wk=(WK[LB.s.id]||[]).length;
+  if(wk)mk(c,"div",wk+" جملهٔ ضعیف از این آهنگ ذخیره شده. با «جمله‌های ضعیف» فقط همون‌ها رو مرور کن.","t").style.cssText="direction:rtl;margin-top:6px;line-height:1.8";
+  var r=mk(c,"div",null,"row");r.style.cssText="justify-content:flex-start;margin-top:12px";
+  if(wk)mk(r,"button","مرور جمله‌های ضعیف","main").onclick=function(){labStart(LB.s,true,true)};
+  mk(r,"button","دوباره").onclick=function(){labStart(LB.s,false,false)};
+  mk(r,"button","آهنگ دیگه").onclick=labPick;
+}
+$("labBtn").onclick=function(){au.pause();show("vLab");tx("readonly",function(s){return s.getAll()}).then(function(a){a.sort(function(x,y){return y.added-x.added});songs=a;labPick()})};
+$("lBack").onclick=function(){la.pause();clearInterval(laT);show("vLib")};
+
+/* ---------- stats page ---------- */
+function fmtMin(s){var m=Math.round(s/60);return m>=60?(m/60|0)+" ساعت و "+m%60+" دقیقه":m+" دقیقه"}
+function showStats(){
+  var b=$("stBox");b.innerHTML="";var dd=ST.d,act=function(k){var d=dd[k];return d&&((d.lines||0)+(d.q||0)>0||(d.sec||0)>=60)},st=0,o=act(dkey(0))?0:1;
+  while(act(dkey(o+st)))st++;
+  var td=dd[dkey()]||{},tl=0,ta=0,ts=0;Object.keys(dd).forEach(function(k){tl+=dd[k].lines||0;ta+=dd[k].acc||0;ts+=dd[k].sec||0});
+  var learned=W.filter(function(x){return (x.box||0)>=3}).length;
+  var g=mk(b,"div",null,"card");
+  [["روز پشت‌سرهم",st+" روز"],["امروز",Math.round((td.sec||0)/60)+" دقیقه شنیدن، "+(td.lines||0)+" جمله، "+(td.q||0)+" سؤال"],["کل زمان شنیدن",fmtMin(ts)],["لغت‌های من",W.length+" لغت ("+learned+" تا خوب یاد گرفته شده)"],["دقت تمرین گوش",tl?Math.round(ta/tl*100)+"٪ از "+tl+" جمله":"هنوز تمرینی نکردی"]].forEach(function(x){
+    var r=mk(g,"div",null,"row");r.style.cssText="padding:6px 0;border-bottom:1px solid var(--line)";mk(r,"span",x[0],"t").style.direction="rtl";mk(r,"b",x[1]).style.fontSize="14px";
+  });
+  var c=mk(b,"div",null,"card");mk(c,"div","فعالیت ۷ روز اخیر (دقیقهٔ شنیدن + جمله + سؤال)","t").style.cssText="direction:rtl;margin-bottom:8px";
+  var vals=[],mx=1,i;for(i=6;i>=0;i--){var d=dd[dkey(i)]||{},v=Math.round((d.sec||0)/60)+(d.lines||0)+(d.q||0);vals.push([i,v]);mx=Math.max(mx,v)}
+  var bar=mk(c,"div",null,"bar7");
+  vals.forEach(function(x){var col=mk(bar,"div",String(x[1]));var h=mk(col,"i");h.style.height=Math.max(3,x[1]/mx*70)+"px";var dt=new Date();dt.setDate(dt.getDate()-x[0]);mk(col,"div",dt.toLocaleDateString("fa-IR",{weekday:"short"}))});
+  var ks=Object.keys(ST.s).sort(function(a,b){return ST.s[b].sec-ST.s[a].sec});
+  if(ks.length){var sc=mk(b,"div",null,"card");mk(sc,"div","آهنگ‌ها","t").style.direction="rtl";
+    ks.forEach(function(k){var o=ST.s[k],r=mk(sc,"div",null,"row");r.style.cssText="padding:6px 0;border-bottom:1px solid var(--line)";var n=mk(r,"b",o.n||"");n.style.cssText="direction:ltr;unicode-bidi:plaintext;font-size:14px";
+      mk(r,"span",fmtMin(o.sec)+(o.lines?" | گوش: "+o.lines+" جمله، "+Math.round(o.acc/o.lines*100)+"٪":""),"t").style.direction="rtl"})}
+}
+$("stBtn").onclick=function(){showStats();show("vStats")};
+$("stBack").onclick=function(){show("vLib")};
+
 /* ---------- backup / restore ---------- */
 function toB64(b){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(f.result)};f.readAsDataURL(b)})}
 function libSay(t){$("libMsg").textContent=t}
@@ -508,7 +673,7 @@ $("exp").onclick=function(){
       var blob=new Blob([JSON.stringify({v:1,songs:list,words:W})],{type:"application/json"});
       var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="english-songs-backup.json";
       document.body.appendChild(a);a.click();a.remove();
-      libSay("فایل پشتیبان ذخیره شد ("+list.length+" آهنگ، "+W.length+" لغت). تو پوشهٔ دانلودها پیداش کن و جای امنی نگهش دار.");
+      lset("eli_bk",Date.now());$("bk").classList.add("hide");libSay("فایل پشتیبان ذخیره شد ("+list.length+" آهنگ، "+W.length+" لغت). تو پوشهٔ دانلودها پیداش کن و جای امنی نگهش دار.");
     });
   }).catch(function(){libSay("پشتیبان‌گیری ناموفق بود. شاید حافظه کم باشه.")});
 };
@@ -561,6 +726,7 @@ function sayW(w){speak(w.replace(/in'$/,"ing"))}
 function getJ(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function syncSave(){var i=findW(sw.w);$("sSave").textContent=i>-1?"حذف از لغت‌هام":"ذخیره در لغت‌های من";$("sSave").className=i>-1?"del":"main"}
 function openWord(raw,ln,sp){
+  [].forEach.call(document.querySelectorAll(".w.sel"),function(n){n.classList.remove("sel")});if(sp)sp.classList.add("sel");
   var w=raw.replace(/\u2019/g,"'").toLowerCase(),q=w.replace(/in'$/,"ing"),i=findW(w);
   wasPlaying=!au.paused;resumeT=au.currentTime;au.pause();clearInterval(segT);
   sw={w:w,ctx:ln?ln.querySelector(".en").textContent:"",song:songs[idx]?songs[idx].name:"",sid:songs[idx]?songs[idx].id:null,s:null,e:null,li:null};
@@ -586,6 +752,7 @@ function openWord(raw,ln,sp){
   }).catch(function(){});
 }
 function closeSheet(){
+  [].forEach.call(document.querySelectorAll(".w.sel"),function(n){n.classList.remove("sel")});
   var i=findW(sw.w),v=$("sFa").value.trim();
   if(i>-1&&v){W[i].fa=v;saveW()}
   if(i>-1&&sw.nudged){W[i].sid=sw.sid;W[i].s=sw.s;W[i].e=sw.e;saveW()}
@@ -644,7 +811,7 @@ function startQuiz(mode){
   Q={mode:mode,pool:pool,list:pool.slice().sort(function(a,b){return (a.box||0)-(b.box||0)+(Math.random()-.5)*2}).slice(0,10),i:0,ok:0,miss:[]};
   $("wModes").classList.add("hide");$("wList").innerHTML="";$("wQuiz").classList.remove("hide");nextQ();
 }
-function rec(x,good){x.box=good?Math.min(4,(x.box||0)+1):0;if(good)Q.ok++;else Q.miss.push(x);saveW()}
+function rec(x,good){stDay().q++;stSave();x.box=good?Math.min(4,(x.box||0)+1):0;if(good)Q.ok++;else Q.miss.push(x);saveW()}
 function nextQ(){
   var c=$("wQuiz");c.innerHTML="";
   function el(t,txt,cls){var n=document.createElement(t);if(txt)n.textContent=txt;if(cls)n.className=cls;c.appendChild(n);return n}
