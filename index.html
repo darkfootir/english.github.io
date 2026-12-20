@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>یادگیری انگلیسی با آهنگ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#10151f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap">
 <style>
@@ -61,6 +67,8 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
 <section id="vLib">
   <h1>یادگیری انگلیسی با آهنگ</h1>
   <button class="main" id="addBtn" style="width:100%;margin-bottom:12px">افزودن آهنگ جدید</button>
+  <div class="row" style="margin-bottom:12px"><button id="exp">پشتیبان‌گیری</button><button id="imp">بازگردانی</button><input type="file" id="impf" accept=".json,application/json" class="hide"></div>
+  <div id="libMsg" style="font-size:13px;color:var(--mute);margin-bottom:10px;line-height:1.8"></div>
   <div id="list"></div>
 </section>
 
@@ -116,7 +124,7 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
 (function(){
 var $=function(i){return document.getElementById(i)};
 var PLAY='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-var songs=[],idx=-1,rate=1,au=$("au"),L=[],active=-1,loop=false,showTr=true,offset=0,blobUrl=null,editing=null;
+var ms=("mediaSession" in navigator)?navigator.mediaSession:null,songs=[],idx=-1,rate=1,au=$("au"),L=[],active=-1,loop=false,showTr=true,offset=0,blobUrl=null,editing=null;
 
 /* ---------- storage (IndexedDB, on this device) ---------- */
 function openDB(){return new Promise(function(res,rej){
@@ -228,7 +236,7 @@ function play(s){
   idx=songs.findIndex(function(x){return x.id===s.id});L=pair(s.lrc,s.tr);active=-1;offset=0;$("off").value="0";
   if(blobUrl)URL.revokeObjectURL(blobUrl);
   blobUrl=URL.createObjectURL(s.audio);au.src=blobUrl;au.playbackRate=rate;
-  $("pTitle").textContent=s.name;render();show("vPlay");
+  $("pTitle").textContent=s.name;setMeta(s.name);render();show("vPlay");
 }
 $("back").onclick=function(){au.pause();show("vLib")};
 function start(i){var l=L[i];if(!l)return;au.currentTime=Math.max(0,l.t+offset);au.play()}
@@ -247,8 +255,8 @@ function tick(){
 }
 au.addEventListener("timeupdate",function(){tick();$("cur").textContent=fmt(au.currentTime);if(au.duration)$("seek").value=au.currentTime/au.duration*1000});
 au.addEventListener("loadedmetadata",function(){$("dur").textContent=fmt(au.duration)});
-au.addEventListener("play",function(){$("pp").innerHTML=PAUSE});
-au.addEventListener("pause",function(){$("pp").innerHTML=PLAY});
+au.addEventListener("play",function(){$("pp").innerHTML=PAUSE;if(ms)ms.playbackState="playing"});
+au.addEventListener("pause",function(){$("pp").innerHTML=PLAY;if(ms)ms.playbackState="paused"});
 $("pp").onclick=function(){au.paused?au.play():au.pause()};
 $("b10").onclick=function(){au.currentTime=Math.max(0,au.currentTime-10)};
 $("f10").onclick=function(){au.currentTime=Math.min(au.duration||1e9,au.currentTime+10)};
@@ -259,6 +267,62 @@ $("tg").onclick=function(){showTr=!showTr;$("tg").textContent="ترجمه: "+(sh
 $("lp").onclick=function(){loop=!loop;$("lp").classList.toggle("on",loop)};
 $("prv").onclick=function(){if(au.currentTime>3||idx<=0){au.currentTime=0}else{play(songs[idx-1]);au.play()}};
 $("nxt").onclick=function(){if(idx>=0&&idx<songs.length-1){play(songs[idx+1]);au.play()}};
+
+/* ---------- lock-screen / notification controls ---------- */
+function setMeta(name){
+  if(!ms||typeof MediaMetadata==="undefined")return;
+  try{ms.metadata=new MediaMetadata({title:name,artist:"English Songs",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}
+}
+function msh(a,f){try{ms.setActionHandler(a,f)}catch(e){}}
+if(ms){
+  msh("play",function(){au.play()});
+  msh("pause",function(){au.pause()});
+  msh("previoustrack",function(){$("prv").onclick()});
+  msh("nexttrack",function(){$("nxt").onclick()});
+  msh("seekbackward",function(){$("b10").onclick()});
+  msh("seekforward",function(){$("f10").onclick()});
+  msh("seekto",function(d){if(d&&d.seekTime!=null)au.currentTime=d.seekTime});
+}
+var lastPos=0;
+au.addEventListener("timeupdate",function(){
+  if(!ms||!ms.setPositionState||!isFinite(au.duration)||Date.now()-lastPos<1000)return;
+  lastPos=Date.now();
+  try{ms.setPositionState({duration:au.duration,playbackRate:au.playbackRate||1,position:Math.min(au.currentTime,au.duration)})}catch(e){}
+});
+
+/* ---------- backup / restore ---------- */
+function toB64(b){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(f.result)};f.readAsDataURL(b)})}
+function libSay(t){$("libMsg").textContent=t}
+$("exp").onclick=function(){
+  libSay("در حال آماده‌سازی...");
+  tx("readonly",function(s){return s.getAll()}).then(function(all){
+    if(!all.length){libSay("آهنگی برای پشتیبان‌گیری نیست.");return}
+    return Promise.all(all.map(function(o){return toB64(o.audio).then(function(d){return{id:o.id,name:o.name,lrc:o.lrc,tr:o.tr,added:o.added,data:d}})})).then(function(list){
+      var blob=new Blob([JSON.stringify({v:1,songs:list})],{type:"application/json"});
+      var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="english-songs-backup.json";
+      document.body.appendChild(a);a.click();a.remove();
+      libSay("فایل پشتیبان ذخیره شد ("+list.length+" آهنگ). تو پوشهٔ دانلودها پیداش کن و جای امنی نگهش دار.");
+    });
+  }).catch(function(){libSay("پشتیبان‌گیری ناموفق بود. شاید حافظه کم باشه.")});
+};
+$("imp").onclick=function(){$("impf").click()};
+$("impf").onchange=function(){
+  var f=$("impf").files[0];if(!f)return;
+  libSay("در حال بازگردانی...");
+  f.text().then(function(t){
+    var o=JSON.parse(t),list=o.songs||[],n=0;
+    return list.reduce(function(p,x){return p.then(function(){
+      return fetch(x.data).then(function(r){return r.blob()}).then(function(b){
+        return tx("readwrite",function(s){return s.put({id:x.id,name:x.name,lrc:x.lrc,tr:x.tr,added:x.added,audio:b})});
+      }).then(function(){n++});
+    })},Promise.resolve()).then(function(){libSay(n+" آهنگ بازگردانی شد.");refresh()});
+  }).catch(function(){libSay("فایل پشتیبان معتبر نیست.")});
+  $("impf").value="";
+};
+
+/* ---------- app mode ---------- */
+if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist()}catch(e){}}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 
 refresh();
 })();
