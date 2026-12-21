@@ -94,10 +94,28 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .te.x::before{background:var(--bad)}.te b{font:700 13px ui-monospace,monospace;color:var(--acc);direction:ltr;display:block;text-align:right}.te.x b{color:var(--bad)}
 textarea{width:100%;min-height:200px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;resize:vertical}
 /* toast */
-#tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:536px;margin:auto;z-index:50;background:#2d1d10;border:1px solid #f5b94c55;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px #000a;transform:translateY(140%);transition:.3s}
+#tip{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:536px;margin:auto;z-index:50;background:#2d1d10;border:1px solid #f5b94c55;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px #000a;transform:translateY(140%);transition:.3s}
 #tip.on{transform:none}
 #tip b{font:700 17px Georgia,serif;direction:ltr;color:var(--acc)}#tip span{flex:1}
 #tip button{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#2a1800}
+
+.dock{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#0e0b0df2;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.dock div{display:flex;max-width:560px;margin:auto}
+.dock button{flex:1;padding:7px 0 6px;font-size:11px;color:var(--mute);line-height:1.5}
+.dock button i{display:block;font-size:20px;font-style:normal;line-height:1.3}
+.dock button:active{color:var(--acc)}
+.ch{font-size:12px;color:var(--mute);background:#ffffff0d;border-radius:10px;padding:6px 10px;margin:-4px 0 6px}
+.sp{background:var(--panel2);border-radius:16px;padding:12px;margin:10px 0;border-right:4px solid var(--c)}
+.sp .h{display:flex;align-items:center;gap:10px}.sp .h .av{width:38px;height:38px;font-size:19px}
+.sp .h small{color:var(--mute);display:block;line-height:1.4}
+.sp ul{margin:8px 0 6px;padding:0 18px 0 0;font-size:13px;color:var(--mute)}
+.sp ul:empty{display:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);color:var(--mute)}
+.chips button.on{color:#111;font-weight:700}
+.chips button.k1.on{background:var(--ok);border-color:var(--ok)}.chips button.k2.on{background:var(--acc);border-color:var(--acc)}.chips button.k3.on{background:var(--bad);border-color:var(--bad)}.chips button.k0.on{background:#fff;border-color:#fff}
+.qw{font:700 30px Georgia,serif;direction:ltr;text-align:center;margin:10px 0 2px}
+.qc{text-align:center;color:var(--mute);font-size:12px;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -105,9 +123,6 @@ textarea{width:100%;min-height:200px;background:var(--panel2);color:var(--ink);b
   <a href="index.html" aria-label="بازگشت">→</a>
   <h1>🕵️ پروندهٔ جزر و مد</h1>
   <button class="ib" id="bSlow" title="پخش آهسته">🐢</button>
-  <button class="ib" id="bTl" title="خط زمانی">⏱</button>
-  <button class="ib" id="bW" title="لغت‌ها">📖</button>
-  <button class="ib" id="bN" title="دفترچه">📓</button>
 </div></div>
 
 <div class="wrap">
@@ -122,7 +137,8 @@ textarea{width:100%;min-height:200px;background:var(--panel2);color:var(--ink);b
   <main id="v"></main>
 </div>
 
-<div id="bk"></div><div id="sh"></div><div id="tip"><b id="tw"></b><span id="tm"></span><button id="ts" aria-label="تلفظ">🔊</button></div>
+<nav class="dock"><div><button id="bTl"><i>⏱</i>زمان</button><button id="bS"><i>🕵️</i>مظنون‌ها</button><button id="bW"><i>📖</i>لغت</button><button id="bM"><i>⭐</i>کلمه‌هام</button><button id="bN"><i>📓</i>دفترچه</button></div></nav>
+<div id="bk"></div><div id="sh"></div><div id="tip"><b id="tw"></b><span id="tm"></span><button id="tsv" aria-label="ذخیره">☆</button><button id="ts" aria-label="تلفظ">🔊</button></div>
 
 <script>
 const $=i=>document.getElementById(i);
@@ -148,9 +164,13 @@ q:"آخرین ساعتی که با اطمینان زنده بوده؟",o:["۲۱:
 q:"حرف کدوم نفر نمی‌تونه درست باشه؟",o:["کلارا","دکتر مارش","تام","خانم فینچ","جولیان"],a:0,why:"از ۲۱:۳۰ تا ۲۲:۱۵ برق نبوده، پس ۲۱:۴۵ چراغ برقی روشن نمی‌شده."}];
 const END=["کلارا (اعتراف تازه)",1.4,"Very well. I went to the library at a quarter to ten. The door was not locked. By my candle I saw Edmund slumped in his chair, motionless and silent. I thought he had fallen asleep, and I was glad, so I crept away.","👩","#f472b6","اعتراف"];
 const TL=[["۲۰:۰۰","راه باریک زیر آب می‌ره؛ خانه از دنیا جدا می‌شه",0],["۲۱:۰۰","ادموند همیشه ساعتش رو درمیاره (زنگ ۹ بار)",0],["۲۱:۱۵","چای می‌رسه؛ آخرین زندگی تأییدشده",1],["۲۱:۳۰","برق قطع می‌شه",2],["۲۱:۴۵","کلارا می‌گه زیر چراغ برقی می‌خونده (غیرممکن)",2,"x"],["۲۲:۱۵","برق وصل می‌شه",2],["۲۲:۵۰","ساعت شکستهٔ مچی ایستاده (مشکوک)",0,"x"],["۲۳:۳۰","جسد پیدا می‌شه",0]];
-let step=0,miss=0,slow=false,open=new Set();
-try{const s=JSON.parse(localStorage.getItem("myst1"));step=s[0];miss=s[1]}catch(e){}
-const save=()=>{try{localStorage.setItem("myst1",JSON.stringify([step,miss]))}catch(e){}};
+let step=0,miss=0,bonus=0,slow=false,open=new Set(),peek=new Set(),W=[],SU={};
+try{const s=JSON.parse(localStorage.getItem("myst1"));step=s[0];miss=s[1];bonus=s[2]||0}catch(e){}
+try{peek=new Set(JSON.parse(localStorage.getItem("myst1p")))}catch(e){}
+try{W=JSON.parse(localStorage.getItem("myst1w"))||[]}catch(e){}
+try{SU=JSON.parse(localStorage.getItem("myst1s"))||{}}catch(e){}
+const ls=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};const savePeek=()=>ls("myst1p",[...peek]),saveW=()=>ls("myst1w",W);
+const save=()=>{try{localStorage.setItem("myst1",JSON.stringify([step,miss,bonus]))}catch(e){}};
 /* speech */
 let curBtn=null;
 function say(t,p,btn){speechSynthesis.cancel();if(curBtn)curBtn.classList.remove("on");
@@ -158,7 +178,12 @@ function say(t,p,btn){speechSynthesis.cancel();if(curBtn)curBtn.classList.remove
  if(btn){curBtn=btn;btn.classList.add("on");u.onend=u.onerror=()=>btn.classList.remove("on")}
  speechSynthesis.speak(u)}
 /* toast */
-let tt;function tip(w,m){$("tw").textContent=w;$("tm").textContent=m;$("tip").classList.add("on");$("ts").onclick=()=>say(w);clearTimeout(tt);tt=setTimeout(()=>$("tip").classList.remove("on"),6000)}
+function sfx(ok){try{const a=sfx.a||(sfx.a=new(window.AudioContext||window.webkitAudioContext)());(ok?[[660,0],[880,.12],[1175,.24]]:[[190,0],[140,.15]]).forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type=ok?"sine":"sawtooth";o.frequency.value=f;g.gain.setValueAtTime(.12,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.2);o.connect(g);g.connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+.22)});navigator.vibrate&&navigator.vibrate(ok?[30,40,30]:[120])}catch(e){}}
+const shuf=a=>[...a].sort(()=>Math.random()-.5);
+let tt;const hideT=()=>{clearTimeout(tt);tt=setTimeout(()=>$("tip").classList.remove("on"),6000)};
+function tip(w,m,ns){$("tw").textContent=w;$("tm").textContent=m;$("tip").classList.add("on");$("ts").onclick=()=>say(w);
+ const sv=$("tsv");sv.style.display=ns?"none":"";sv.textContent=W.some(x=>x[0]===w)?"★":"☆";
+ sv.onclick=()=>{if(m==="..."||m==="ترجمه وصل نشد")return;const i=W.findIndex(x=>x[0]===w);i>=0?W.splice(i,1):W.push([w,m]);saveW();sv.textContent=i>=0?"☆":"★";hideT()};hideT()}
 function word(w){const k=w.toLowerCase().replace(/[^a-z']/g,"");if(!k)return;if(G[k])return tip(k,G[k]);tip(k,"...");
  fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q="+k).then(r=>r.json()).then(d=>tip(k,d[0][0][0])).catch(()=>tip(k,"ترجمه وصل نشد"))}
 /* sheet */
@@ -167,7 +192,24 @@ function closeSheet(){$("sh").classList.remove("on");$("bk").classList.remove("o
 $("bW").onclick=()=>sheet("📖 واژه‌نامهٔ پرونده",s=>Object.entries(G).forEach(([k,m])=>{const r=el(s,"div","","gw");el(r,"b",k);el(r,"span",m).style.flex=1;el(r,"button","🔊").onclick=()=>say(k)}));
 $("bTl").onclick=()=>sheet("⏱ خط زمانی شب جنایت",s=>{const t=el(s,"div","","tl");TL.filter(x=>x[2]<=Math.min(step,S.length-1)).forEach(x=>{const d=el(t,"div","","te"+(x[3]?" x":""));el(d,"b",x[0]);el(d,"span",x[1])});el(s,"div","هر چی مدرک جدید پیدا کنی، اینجا کامل‌تر می‌شه. موارد قرمز مشکوک‌ان.").style.cssText="color:var(--mute);font-size:12px;margin-top:6px"});
 $("bN").onclick=()=>sheet("📓 دفترچهٔ کارآگاه",s=>{const t=el(s,"textarea");t.placeholder="یادداشت‌هات...";try{t.value=localStorage.getItem("myst1n")||""}catch(e){}t.oninput=()=>{try{localStorage.setItem("myst1n",t.value)}catch(e){}}});
-$("bSlow").onclick=()=>{slow=!slow;$("bSlow").classList.toggle("on",slow);tip(slow?"slow":"normal",slow?"پخش آهسته روشنه":"پخش با سرعت عادی")};
+$("bSlow").onclick=()=>{slow=!slow;$("bSlow").classList.toggle("on",slow);tip(slow?"slow":"normal",slow?"پخش آهسته روشنه":"پخش با سرعت عادی",1)};
+const SUS=[["clara","کلارا","👩","همسر","#f472b6",[[2,"می‌گه ۲۱:۴۵ زیر چراغ برقی می‌خونده"]]],["marsh","دکتر مارش","🩺","پزشک خانواده","#2dd4bf",[[2,"می‌گه از ۲۱:۳۰ با یه شمع تو اتاقش بوده"]]],["tom","تام رید","💼","شریک","#60a5fa",[[1,"چای ۲۱:۱۵ رو دیده"],[2,"می‌گه ۴۵ دقیقه تو زیرزمین با ژنراتور کلنجار می‌رفته"]]],["finch","خانم فینچ","🧹","خدمتکار","#c084fc",[[0,"می‌گه ادموند هر شب ساعت ۹ ساعتش رو درمیاره"],[2,"می‌گه ساعت ۲۲ در قفل بوده"]]],["julian","جولیان","🧑","پسر مقتول","#34d399",[[1,"می‌گه ۲۱:۵۰ صدای پدرش رو شنیده (شبیه نوار!)"]]]];
+const KS=["❓ نامعلوم","✅ بی‌گناه","⚠️ مشکوک","🤥 دروغ‌گو"];
+$("bS").onclick=()=>sheet("🕵️ تخته مظنون‌ها",s=>{el(s,"div","با هر مدرک جدید، حرف‌های هر نفر اینجا اضافه می‌شه. نظر خودت رو علامت بزن.","ch");
+ SUS.forEach(([id,n,ic,r,col,cl])=>{const c=el(s,"div","","sp");c.style.setProperty("--c",col);const h=el(c,"div","","h");el(h,"div",ic,"av").style.background=col+"33";const t=el(h,"div");el(t,"b",n);el(t,"small",r);
+  const u=el(c,"ul");cl.filter(x=>x[0]<=Math.min(step,S.length-1)).forEach(x=>el(u,"li",x[1]));
+  const ch=el(c,"div","","chips");KS.forEach((k,j)=>{const b=el(ch,"button",k,"k"+j+((SU[id]||0)===j?" on":""));b.onclick=()=>{SU[id]=j;ls("myst1s",SU);ch.querySelectorAll("button").forEach((x,q)=>x.classList.toggle("on",q===j))}})})});
+$("bM").onclick=()=>sheet("⭐ کلمه‌های من",s=>{
+ if(!W.length)el(s,"div","هنوز کلمه‌ای ذخیره نکردی. تو متن روی یه کلمه بزن و ☆ رو بزن.","ch");
+ W.forEach(([w,m],i)=>{const r=el(s,"div","","gw");el(r,"b",w);el(r,"span",m).style.flex=1;el(r,"button","🔊").onclick=()=>say(w);el(r,"button","🗑").onclick=()=>{W.splice(i,1);saveW();$("bM").onclick()}});
+ if(W.length>=3)el(s,"button","🧠 شروع مرور","btn").style.cssText="width:100%;margin-top:14px";
+ const qb=s.querySelector(".btn");if(qb)qb.onclick=()=>quiz(s)});
+function quiz(s){const items=shuf(W).slice(0,8);let i=0,sc=0;
+ (function rd(){s.innerHTML="";el(s,"div","","gr");el(s,"h3","🧠 مرور کلمه‌ها");
+  if(i>=items.length){el(s,"div","🏁","qw");el(s,"div","امتیاز: "+sc+" از "+items.length,"qc");el(s,"button","برگشت","btn g").onclick=()=>$("bM").onclick();return}
+  const[w,m]=items[i];el(s,"div",w,"qw");el(s,"div",(i+1)+" / "+items.length,"qc");el(s,"button","🔊 تلفظ","btn g").onclick=()=>say(w);setTimeout(()=>say(w),200);
+  const others=shuf(W.filter(x=>x[1]!==m)).slice(0,2).map(x=>x[1]);
+  shuf([m,...others]).forEach(o=>{const b=el(s,"button","","op");el(b,"span",o);b.onclick=()=>{const ok=o===m;sfx(ok);if(ok)sc++;b.classList.add(ok?"yes":"no");s.querySelectorAll(".op").forEach(x=>x.disabled=true);setTimeout(()=>{i++;rd()},750)}})})()}
 /* card */
 function card(p,[n,pitch,t,ic,col,tag],key){const c=el(p,"div","","ev");c.style.setProperty("--c",col);
  const h=el(c,"div","","hd");el(h,"div",ic,"av");const w=el(h,"div");el(w,"div",n,"nm");el(w,"div",tag,"tg");
@@ -175,7 +217,7 @@ function card(p,[n,pitch,t,ic,col,tag],key){const c=el(p,"div","","ev");c.style.
  const x=el(c,"div","","en");x.hidden=!open.has(key);
  el(x,"span","بزن روی هر کلمه تا معنیش رو ببینی","hint");t.split(" ").forEach(w=>{const s=el(x,"span",w+" ");s.onclick=()=>{word(w)}});
  pl.onclick=()=>say(t,pitch,pl);
- const b=el(a,"button",x.hidden?"📄 متن":"🙈 متن","tx");b.onclick=()=>{x.hidden=!x.hidden;x.hidden?open.delete(key):open.add(key);b.textContent=x.hidden?"📄 متن":"🙈 متن"}}
+ const b=el(a,"button",x.hidden?"📄 متن":"🙈 متن","tx");b.onclick=()=>{x.hidden=!x.hidden;x.hidden?open.delete(key):(open.add(key),peek.add(+key.split("-")[0]),savePeek());b.textContent=x.hidden?"📄 متن":"🙈 متن"}}
 /* draw */
 function draw(keep){const v=$("v");v.innerHTML="";
  const last=Math.min(step,S.length-1);
@@ -185,17 +227,17 @@ function draw(keep){const v=$("v");v.innerHTML="";
   Q.e.forEach((e,j)=>card(st,e,i+"-"+j));
   const qz=el(st,"div","","qz");el(qz,"div","تحلیل مرحلهٔ "+(i+1),"lb");el(qz,"div",Q.q,"q");
   if(past){const r=el(qz,"div","","op yes");el(r,"span","✓","k");el(r,"span",Q.o[Q.a]);el(qz,"div","","why").innerHTML="<b>چرا؟</b> ";qz.lastChild.append(Q.why)}
-  else{const fb=el(qz,"div","","fb");Q.o.forEach((o,j)=>{const b=el(qz,"button","","op");el(b,"span",["الف","ب","ج","د","ه"][j],"k");el(b,"span",o);
-   b.onclick=()=>{if(j===Q.a){b.classList.add("yes");qz.querySelectorAll(".op").forEach(x=>x.disabled=true);setTimeout(()=>{step++;save();draw(true)},650)}
-    else{miss++;save();b.classList.remove("no");void b.offsetWidth;b.classList.add("no");fb.textContent="با مدرک‌ها جور درنمیاد. دوباره کارت‌ها رو گوش بده."}}});qz.insertBefore(fb,qz.querySelector(".op"))}}
+  else{el(qz,"div","🎧 چالش: بدون باز کردن متن و بدون اشتباه جواب بده تا امتیاز بگیری","ch");const fb=el(qz,"div","","fb");let tried=false;Q.o.forEach((o,j)=>{const b=el(qz,"button","","op");el(b,"span",["الف","ب","ج","د","ه"][j],"k");el(b,"span",o);
+   b.onclick=()=>{if(j===Q.a){sfx(1);if(!peek.has(i)&&!tried)bonus++;b.classList.add("yes");qz.querySelectorAll(".op").forEach(x=>x.disabled=true);setTimeout(()=>{step++;save();draw(true)},650)}
+    else{tried=true;sfx(0);miss++;save();b.classList.remove("no");void b.offsetWidth;b.classList.add("no");fb.textContent="با مدرک‌ها جور درنمیاد. دوباره کارت‌ها رو گوش بده."}}});qz.insertBefore(fb,qz.querySelector(".op"))}}
  if(step>=S.length){const f=el(v,"section","","stage");f.id="stF";const sh=el(f,"div","","sh");el(sh,"div","🔓","n");const tw=el(sh,"div");el(tw,"div","اعتراف","t");el(tw,"div","پرده‌برداری نهایی","s");el(sh,"div","","ln");
   card(f,END,"end");const fin=el(f,"div","","fin");const stars=miss===0?3:miss<=2?2:1;
-  el(fin,"div","⭐".repeat(stars)+"☆".repeat(3-stars),"st");el(fin,"h3","پایان فصل ۱");el(fin,"div","تعداد اشتباه: "+miss);
+  el(fin,"div","⭐".repeat(stars)+"☆".repeat(3-stars),"st");el(fin,"h3","پایان فصل ۱");el(fin,"div","تعداد اشتباه: "+miss);el(fin,"div","🎧 مرحله‌های بدون متن و بی‌اشتباه: "+bonus+" از "+S.length);
   el(fin,"div","فصل ۲: اگه کلارا ۲۱:۴۵ اتاق رو ساکت دیده، صدایی که جولیان پنج دقیقه بعد شنید از کجا اومد؟","nx");
-  el(fin,"button","↺ از اول","btn g").onclick=()=>{step=miss=0;open.clear();save();draw();scrollTo(0,0)}}
+  el(fin,"button","↺ از اول","btn g").onclick=()=>{step=miss=bonus=0;open.clear();peek.clear();savePeek();save();draw();scrollTo(0,0)}}
  const done=step>=S.length;$("stamp").textContent=done?"SOLVED":"CLASSIFIED";$("stamp").classList.toggle("done",done);
  const pr=$("prog");pr.innerHTML="";S.forEach((_,i)=>el(pr,"b","",i<step?"d":i===step?"n":""));
- $("pl1").textContent=done?"پرونده بسته شد":"مرحلهٔ "+(step+1)+" از "+S.length;$("pl2").textContent="اشتباه: "+miss;
+ $("pl1").textContent=done?"پرونده بسته شد":"مرحلهٔ "+(step+1)+" از "+S.length;$("pl2").textContent="اشتباه: "+miss+" · 🎧 "+bonus;
  if(keep)setTimeout(()=>{const t=$(done?"stF":"st"+Math.min(step,S.length-1));t&&t.scrollIntoView({behavior:"smooth",block:"start"})},80)}
 draw();
 </script>
