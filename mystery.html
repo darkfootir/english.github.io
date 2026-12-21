@@ -1,41 +1,203 @@
-<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>معما: جزر و مد</title><style>
-body{margin:0 auto;max-width:560px;padding:16px;background:#171214;color:#eee8e2;font:15px/1.9 Vazirmatn,system-ui}
-button,textarea,a{font:inherit;color:inherit}button{background:#ffffff12;border:1px solid #ffffff2e;border-radius:12px;padding:7px 14px;margin:4px 0 4px 6px}
-.c{background:#241c1e;border-radius:16px;padding:14px;margin:10px 0}.en{direction:ltr;text-align:left;font:18px/2 Georgia,serif}.en span{cursor:pointer}
-.q button{display:block;width:100%}textarea{width:100%;box-sizing:border-box;min-height:80px;background:#0003;border-radius:12px}
-#tip{position:fixed;bottom:0;left:0;right:0;background:#7c2d12;padding:12px;text-align:center;display:none}</style>
-<a href="index.html">→ صفحهٔ اصلی</a><h2>پروندهٔ جزر و مد، فصل ۱</h2><div id="v"></div><h3>دفترچهٔ کارآگاه</h3><textarea id="nt" placeholder="یادداشت‌هات..."></textarea><div id="tip"></div>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0b0d">
+<title>پروندهٔ جزر و مد</title>
+<style>
+:root{--bg:#0e0b0d;--panel:#1a1417;--panel2:#231b1f;--ink:#f1e9e1;--mute:#9a8f88;--acc:#f5b94c;--acc2:#e0892f;--ok:#5eead4;--bad:#f87171;--line:#ffffff17}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#3a1f12 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.9 Vazirmatn,system-ui,sans-serif;padding-bottom:90px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:#0e0b0dd9;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:6px;height:54px}
+.top a{color:var(--ink);text-decoration:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--panel)}
+.top h1{flex:1;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:38px;height:38px;border-radius:12px;background:var(--panel);display:grid;place-items:center;font-size:17px;position:relative}
+.ib.on{background:var(--acc);color:#2a1800}
+.ib i{position:absolute;top:-4px;left:-4px;background:var(--bad);color:#fff;border-radius:9px;font:700 10px/16px sans-serif;min-width:16px;text-align:center;font-style:normal}
+/* hero */
+.hero{margin:16px 0 8px;padding:22px 18px 18px;border-radius:22px;position:relative;overflow:hidden;background:linear-gradient(135deg,#2b1a14,#1a1417 60%);border:1px solid var(--line)}
+.hero::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#f5b94c33,transparent 70%)}
+.case{font:700 11px/1 ui-monospace,monospace;letter-spacing:2px;color:var(--acc);direction:ltr;text-align:right}
+.hero h2{margin:10px 0 4px;font-size:26px;line-height:1.4}
+.hero p{margin:0;color:var(--mute);font-size:13.5px;max-width:30em}
+.stamp{position:absolute;left:16px;top:16px;border:2px solid var(--bad);color:var(--bad);border-radius:8px;padding:2px 10px;font:700 12px/1.6 sans-serif;transform:rotate(-8deg);opacity:.8;letter-spacing:1px}
+.stamp.done{border-color:var(--ok);color:var(--ok)}
+.prog{display:flex;gap:6px;margin-top:16px}
+.prog b{flex:1;height:5px;border-radius:5px;background:#ffffff1c;transition:.4s}
+.prog b.d{background:var(--acc)}.prog b.n{background:linear-gradient(90deg,var(--acc) 40%,#ffffff1c 40%)}
+.prog-l{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:6px}
+/* stage */
+.stage{margin:26px 0 0;animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sh .n{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#2a1800;font-weight:800;display:grid;place-items:center;flex:none}
+.sh .t{font-weight:700;font-size:16px}.sh .s{color:var(--mute);font-size:12px;line-height:1.4}
+.sh .ln{flex:1;height:1px;background:var(--line)}
+.stage.past .n{background:var(--ok)}
+/* evidence card */
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin:10px 0;overflow:hidden;position:relative}
+.ev::before{content:"";position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--c)}
+.ev .hd{display:flex;align-items:center;gap:12px;padding:14px 16px 6px}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 22%,transparent);flex:none}
+.ev .nm{font-weight:700;line-height:1.5}.ev .tg{font-size:11.5px;color:var(--mute)}
+.ev .ac{display:flex;gap:8px;padding:8px 16px 14px}
+.pl{flex:1;display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:14px;padding:9px 12px;font-weight:600}
+.pl .pb{width:30px;height:30px;border-radius:50%;background:var(--c);color:#111;display:grid;place-items:center;font-size:12px;flex:none}
+.wv{display:flex;align-items:center;gap:2px;height:22px;flex:1}
+.wv i{width:3px;border-radius:3px;background:var(--mute);opacity:.5;height:30%}
+.pl.on .wv i{background:var(--c);opacity:1;animation:wv .8s ease-in-out infinite}
+@keyframes wv{50%{height:95%}}
+.tx{background:var(--panel2);border-radius:14px;padding:0 14px;font-weight:600;font-size:13px;color:var(--mute)}
+.en{direction:ltr;text-align:left;font:18px/2 Georgia,serif;padding:6px 18px 16px;border-top:1px dashed var(--line);margin-top:2px}
+.en span{border-radius:5px;cursor:pointer;padding:1px 0}.en span:active,.en span.hl{background:#f5b94c33;color:var(--acc)}
+.en[hidden]{display:none}
+.hint{font-size:11.5px;color:var(--mute);direction:rtl;text-align:right;display:block;margin-bottom:4px;font-family:Vazirmatn,sans-serif}
+/* question */
+.qz{background:linear-gradient(180deg,#2a1d12,#1c1512);border:1px solid #f5b94c33;border-radius:20px;padding:16px;margin:14px 0}
+.qz .lb{font-size:11px;color:var(--acc);letter-spacing:1px;font-weight:700}
+.qz .q{font-weight:700;font-size:16.5px;margin:2px 0 12px;line-height:1.7}
+.op{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;margin:8px 0;transition:.2s}
+.op .k{width:26px;height:26px;border-radius:8px;background:#ffffff12;display:grid;place-items:center;font:700 12px sans-serif;flex:none}
+.op:active{transform:scale(.98)}
+.op.no{border-color:var(--bad);background:#f8717115;animation:sh .35s}.op.no .k{background:var(--bad);color:#fff}
+.op.yes{border-color:var(--ok);background:#5eead41a}.op.yes .k{background:var(--ok);color:#06231f}
+@keyframes sh{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+.fb{min-height:22px;font-size:13px;color:var(--bad);margin-top:4px}
+.why{background:#5eead412;border:1px solid #5eead433;border-radius:14px;padding:11px 14px;margin-top:10px;font-size:13.5px}
+.why b{color:var(--ok)}
+/* final */
+.fin{margin:28px 0;text-align:center;background:linear-gradient(160deg,#1f2a25,#1a1417);border:1px solid #5eead433;border-radius:24px;padding:22px 16px}
+.fin .st{font-size:34px;letter-spacing:6px}.fin h3{margin:6px 0}
+.nx{background:var(--panel2);border-radius:14px;padding:12px;font-size:13.5px;color:var(--mute);margin:12px 0}
+.btn{background:var(--acc);color:#2a1800;font-weight:800;border-radius:14px;padding:11px 20px}
+.btn.g{background:var(--panel2);color:var(--ink)}
+/* sheet */
+#bk{position:fixed;inset:0;background:#000a;z-index:40;opacity:0;pointer-events:none;transition:.25s}
+#bk.on{opacity:1;pointer-events:auto}
+#sh{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:auto;background:var(--panel);border-radius:24px 24px 0 0;border:1px solid var(--line);max-height:80vh;overflow:auto;transform:translateY(105%);transition:.3s cubic-bezier(.2,.8,.2,1);padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
+#sh.on{transform:none}
+#sh .gr{width:44px;height:5px;border-radius:5px;background:#ffffff30;margin:6px auto 12px}
+#sh h3{margin:0 0 10px;font-size:17px}
+.gw{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.gw button{width:34px;height:34px;border-radius:10px;background:var(--panel2);flex:none}
+.gw b{font-family:Georgia,serif;direction:ltr;min-width:96px;text-align:left}
+.gw span{color:var(--mute);font-size:13px;line-height:1.6}
+.tl{position:relative;padding-right:22px}
+.tl::before{content:"";position:absolute;right:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.te{position:relative;padding:6px 0 14px}.te::before{content:"";position:absolute;right:-22px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:3px solid var(--panel)}
+.te.x::before{background:var(--bad)}.te b{font:700 13px ui-monospace,monospace;color:var(--acc);direction:ltr;display:block;text-align:right}.te.x b{color:var(--bad)}
+textarea{width:100%;min-height:200px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;resize:vertical}
+/* toast */
+#tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:536px;margin:auto;z-index:50;background:#2d1d10;border:1px solid #f5b94c55;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px #000a;transform:translateY(140%);transition:.3s}
+#tip.on{transform:none}
+#tip b{font:700 17px Georgia,serif;direction:ltr;color:var(--acc)}#tip span{flex:1}
+#tip button{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#2a1800}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a href="index.html" aria-label="بازگشت">→</a>
+  <h1>🕵️ پروندهٔ جزر و مد</h1>
+  <button class="ib" id="bSlow" title="پخش آهسته">🐢</button>
+  <button class="ib" id="bTl" title="خط زمانی">⏱</button>
+  <button class="ib" id="bW" title="لغت‌ها">📖</button>
+  <button class="ib" id="bN" title="دفترچه">📓</button>
+</div></div>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="stamp" id="stamp">CLASSIFIED</div>
+    <div class="case">CASE FILE · 001</div>
+    <h2>پروندهٔ جزر و مد</h2>
+    <p>خانه‌ای که دریا از دنیا جداش کرده. یه جسد، پنج مظنون و یه ساعت مچی که دروغ می‌گه. با گوش دادن به شهادت‌ها حقیقت رو پیدا کن.</p>
+    <div class="prog" id="prog"></div>
+    <div class="prog-l"><span id="pl1"></span><span id="pl2"></span></div>
+  </section>
+  <main id="v"></main>
+</div>
+
+<div id="bk"></div><div id="sh"></div><div id="tip"><b id="tw"></b><span id="tm"></span><button id="ts" aria-label="تلفظ">🔊</button></div>
+
 <script>
-const $=i=>document.getElementById(i),el=(p,t,x,c)=>{const e=document.createElement(t);e.textContent=x||"";if(c)e.className=c;p.appendChild(e);return e};
+const $=i=>document.getElementById(i);
+const el=(p,t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;p.appendChild(e);return e};
 const G={causeway:"راه باریک وسط دریا که با مد زیر آب میره",tide:"جزر و مد",strap:"بند ساعت",buckle:"سگک",crease:"خط تاخوردگی",dictate:"متنی را گفتن تا ضبط یا نوشته شود",recorder:"دستگاه ضبط",generator:"ژنراتور برق",slumped:"ولو و خمیده",tray:"سینی",strikes:"(ساعت) زنگ می‌زند",mantelpiece:"طاقچهٔ بالای شومینه",motionless:"بی‌حرکت",fastened:"بسته‌شده"};
+/* e: [نام, pitch, متن, آیکون, رنگ, برچسب] */
 const S=[
-{e:[["صحنهٔ جرم",0,"Edmund Crane was found dead in his library at half past eleven. The tide had covered the causeway since eight, so no one could reach or leave the house. His wristwatch, its glass broken, had stopped at ten fifty. It was fastened two holes looser than the deep crease in the leather strap."],
-["خانم فینچ، خدمتکار",1.3,"Every evening, at nine sharp, Mr Crane unbuckles that watch and lays it on the desk. He says he cannot think with anything round his wrist. Tonight was no different; I watched him do it."]],
+{title:"صحنهٔ جرم",sub:"ساعت مچی چی می‌گه؟",e:[
+["صحنهٔ جرم",0,"Edmund Crane was found dead in his library at half past eleven. The tide had covered the causeway since eight, so no one could reach or leave the house. His wristwatch, its glass broken, had stopped at ten fifty. It was fastened two holes looser than the deep crease in the leather strap.","🔎","#f5b94c","گزارش پلیس"],
+["خانم فینچ، خدمتکار",1.3,"Every evening, at nine sharp, Mr Crane unbuckles that watch and lays it on the desk. He says he cannot think with anything round his wrist. Tonight was no different; I watched him do it.","🧹","#c084fc","شهادت"]],
 q:"دربارهٔ ساعت مچی کدوم نتیجه درسته؟",o:["مرگ دقیقاً ۲۲:۵۰ اتفاق افتاده","کس دیگه‌ای ساعت رو به دستش بسته","ساعت از قبل خراب بوده و عقب می‌مونده"],a:1,why:"خودش ساعت رو درآورده بود و بند هم دو سوراخ شل‌تر از همیشه بسته شده. پس ۲۲:۵۰ قابل اعتماد نیست."},
-{e:[["تام رید، شریک",0.7,"At a quarter past nine I saw Mrs Finch carry in the tea tray, and I heard Edmund thank her."],
-["جولیان، پسر مقتول",1,"I passed the library at ten to ten. I didn't go in, but I heard Father dictating. He said, item four, the house is not to be sold."],
-["نوار ضبط‌صوت (با باتری کار می‌کنه)",0.6,"Item four. The house is not to be sold. (Behind the words, the hall clock strikes nine times.)"]],
+{title:"آخرین لحظهٔ زنده",sub:"شهادت‌ها و نوار ضبط‌صوت",e:[
+["تام رید، شریک",0.7,"At a quarter past nine I saw Mrs Finch carry in the tea tray, and I heard Edmund thank her.","💼","#60a5fa","شهادت"],
+["جولیان، پسر مقتول",1,"I passed the library at ten to ten. I didn't go in, but I heard Father dictating. He said, item four, the house is not to be sold.","🧑","#34d399","شهادت"],
+["نوار ضبط‌صوت",0.6,"Item four. The house is not to be sold. (Behind the words, the hall clock strikes nine times.)","🎙️","#f87171","مدرک صوتی · باتری‌دار"]],
 q:"آخرین ساعتی که با اطمینان زنده بوده؟",o:["۲۱:۱۵","۲۱:۵۰","۲۲:۰۰"],a:0,why:"جملهٔ جولیان عیناً روی نواریه که ساعت ۲۱ ضبط شده (زنگ ساعت)، پس می‌تونسته پخش نوار باشه و ثابت نمی‌کنه ۲۱:۵۰ زنده بوده. ولی ۲۱:۱۵ رو دو نفر تأیید می‌کنن."},
-{e:[["دفتر ژنراتور",0.8,"Mains and lights failed at nine thirty. Power restored at ten fifteen."],
-["کلارا، همسر",1.4,"At a quarter to ten I was in the morning room. I read under the electric ceiling light until the chapter ended, and I never stirred."],
-["دکتر مارش",0.5,"I sat in my room with a single candle from half past nine until the lights returned."],
-["تام رید",0.7,"When everything went dark I took a torch to the cellar and fought with that generator for three quarters of an hour."],
-["خانم فینچ",1.3,"At ten o'clock I knocked with my candle in my hand. The door was locked, and nobody answered."]],
+{title:"قطع برق",sub:"کی دروغ می‌گه؟",e:[
+["دفتر ژنراتور",0.8,"Mains and lights failed at nine thirty. Power restored at ten fifteen.","⚡","#fbbf24","سند"],
+["کلارا، همسر",1.4,"At a quarter to ten I was in the morning room. I read under the electric ceiling light until the chapter ended, and I never stirred.","👩","#f472b6","شهادت"],
+["دکتر مارش",0.5,"I sat in my room with a single candle from half past nine until the lights returned.","🩺","#2dd4bf","شهادت"],
+["تام رید",0.7,"When everything went dark I took a torch to the cellar and fought with that generator for three quarters of an hour.","💼","#60a5fa","شهادت"],
+["خانم فینچ",1.3,"At ten o'clock I knocked with my candle in my hand. The door was locked, and nobody answered.","🧹","#c084fc","شهادت"]],
 q:"حرف کدوم نفر نمی‌تونه درست باشه؟",o:["کلارا","دکتر مارش","تام","خانم فینچ","جولیان"],a:0,why:"از ۲۱:۳۰ تا ۲۲:۱۵ برق نبوده، پس ۲۱:۴۵ چراغ برقی روشن نمی‌شده."}];
-const END=["کلارا (اعتراف تازه)",1.4,"Very well. I went to the library at a quarter to ten. The door was not locked. By my candle I saw Edmund slumped in his chair, motionless and silent. I thought he had fallen asleep, and I was glad, so I crept away."];
-let step=0,miss=0;try{const s=JSON.parse(localStorage.getItem("myst1"));step=s[0];miss=s[1]}catch(e){}
+const END=["کلارا (اعتراف تازه)",1.4,"Very well. I went to the library at a quarter to ten. The door was not locked. By my candle I saw Edmund slumped in his chair, motionless and silent. I thought he had fallen asleep, and I was glad, so I crept away.","👩","#f472b6","اعتراف"];
+const TL=[["۲۰:۰۰","راه باریک زیر آب می‌ره؛ خانه از دنیا جدا می‌شه",0],["۲۱:۰۰","ادموند همیشه ساعتش رو درمیاره (زنگ ۹ بار)",0],["۲۱:۱۵","چای می‌رسه؛ آخرین زندگی تأییدشده",1],["۲۱:۳۰","برق قطع می‌شه",2],["۲۱:۴۵","کلارا می‌گه زیر چراغ برقی می‌خونده (غیرممکن)",2,"x"],["۲۲:۱۵","برق وصل می‌شه",2],["۲۲:۵۰","ساعت شکستهٔ مچی ایستاده (مشکوک)",0,"x"],["۲۳:۳۰","جسد پیدا می‌شه",0]];
+let step=0,miss=0,slow=false,open=new Set();
+try{const s=JSON.parse(localStorage.getItem("myst1"));step=s[0];miss=s[1]}catch(e){}
 const save=()=>{try{localStorage.setItem("myst1",JSON.stringify([step,miss]))}catch(e){}};
-function say(t,p){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[()]/g,""));u.lang="en-GB";u.pitch=p||1;u.rate=$("sl")&&$("sl").checked?.7:.95;speechSynthesis.speak(u)}
-function tip(t){$("tip").textContent=t;$("tip").style.display="block"}$("tip").onclick=()=>$("tip").style.display="none";
-function word(w){const k=w.toLowerCase().replace(/[^a-z']/g,"");if(!k)return;if(G[k])return tip(k+": "+G[k]);tip(k+": ...");
-fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q="+k).then(r=>r.json()).then(d=>tip(k+": "+d[0][0][0])).catch(()=>tip("ترجمه وصل نشد"))}
-function card(p,[n,pitch,t]){const c=el(p,"div","","c");el(c,"b",n);const d=el(c,"div"),x=el(c,"div","","en");x.hidden=true;t.split(" ").forEach(w=>el(x,"span",w+" ").onclick=()=>word(w));
-el(d,"button","▶ گوش بده").onclick=()=>say(t,pitch);const b=el(d,"button","نمایش متن");b.onclick=()=>{x.hidden=!x.hidden;b.textContent=x.hidden?"نمایش متن":"پنهان کردن متن"}}
-function draw(){const v=$("v");v.innerHTML="";
-const vc=el(v,"details","","c");vc.open=!step;el(vc,"summary","لغت‌هایی که بهتره قبلش بلد باشی");Object.entries(G).forEach(([k,m])=>{const r=el(vc,"div");el(r,"button",k).onclick=()=>say(k);el(r,"span",m)});
-const l=el(v,"label");const s=el(l,"input");s.type="checkbox";s.id="sl";el(l,"span"," پخش آهسته");
-for(let i=0;i<=Math.min(step,S.length-1);i++){const Q=S[i];Q.e.forEach(e=>card(v,e));const c=el(v,"div","","c q");el(c,"b",Q.q);
-if(i<step){el(c,"div","✓ "+Q.o[Q.a]);el(c,"div",Q.why)}else{const m=el(c,"div");Q.o.forEach((o,j)=>el(c,"button",o).onclick=()=>{if(j===Q.a){step++;save();draw()}else{miss++;save();m.textContent="نه، این با مدرک‌ها جور درنمیاد. دوباره نگاه کن."}})}}
-if(step>=S.length){card(v,END);el(v,"div",`پایان فصل ۱. تعداد اشتباه: ${miss}. حالا یه سؤال برای فصل ۲: اگه کلارا ۲۱:۴۵ اتاق رو ساکت دیده، صدایی که جولیان پنج دقیقه بعد شنید از کجا اومد؟`,"c");el(v,"button","از اول").onclick=()=>{step=miss=0;save();draw()}}}
-try{$("nt").value=localStorage.getItem("myst1n")||""}catch(e){}$("nt").oninput=()=>{try{localStorage.setItem("myst1n",$("nt").value)}catch(e){}};draw();
+/* speech */
+let curBtn=null;
+function say(t,p,btn){speechSynthesis.cancel();if(curBtn)curBtn.classList.remove("on");
+ const u=new SpeechSynthesisUtterance(t.replace(/[()]/g,""));u.lang="en-GB";u.pitch=p||1;u.rate=slow?.7:.95;
+ if(btn){curBtn=btn;btn.classList.add("on");u.onend=u.onerror=()=>btn.classList.remove("on")}
+ speechSynthesis.speak(u)}
+/* toast */
+let tt;function tip(w,m){$("tw").textContent=w;$("tm").textContent=m;$("tip").classList.add("on");$("ts").onclick=()=>say(w);clearTimeout(tt);tt=setTimeout(()=>$("tip").classList.remove("on"),6000)}
+function word(w){const k=w.toLowerCase().replace(/[^a-z']/g,"");if(!k)return;if(G[k])return tip(k,G[k]);tip(k,"...");
+ fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q="+k).then(r=>r.json()).then(d=>tip(k,d[0][0][0])).catch(()=>tip(k,"ترجمه وصل نشد"))}
+/* sheet */
+function sheet(title,fn){const s=$("sh");s.innerHTML="";el(s,"div","","gr");el(s,"h3",title);fn(s);s.scrollTop=0;s.classList.add("on");$("bk").classList.add("on")}
+function closeSheet(){$("sh").classList.remove("on");$("bk").classList.remove("on")}$("bk").onclick=closeSheet;
+$("bW").onclick=()=>sheet("📖 واژه‌نامهٔ پرونده",s=>Object.entries(G).forEach(([k,m])=>{const r=el(s,"div","","gw");el(r,"b",k);el(r,"span",m).style.flex=1;el(r,"button","🔊").onclick=()=>say(k)}));
+$("bTl").onclick=()=>sheet("⏱ خط زمانی شب جنایت",s=>{const t=el(s,"div","","tl");TL.filter(x=>x[2]<=Math.min(step,S.length-1)).forEach(x=>{const d=el(t,"div","","te"+(x[3]?" x":""));el(d,"b",x[0]);el(d,"span",x[1])});el(s,"div","هر چی مدرک جدید پیدا کنی، اینجا کامل‌تر می‌شه. موارد قرمز مشکوک‌ان.").style.cssText="color:var(--mute);font-size:12px;margin-top:6px"});
+$("bN").onclick=()=>sheet("📓 دفترچهٔ کارآگاه",s=>{const t=el(s,"textarea");t.placeholder="یادداشت‌هات...";try{t.value=localStorage.getItem("myst1n")||""}catch(e){}t.oninput=()=>{try{localStorage.setItem("myst1n",t.value)}catch(e){}}});
+$("bSlow").onclick=()=>{slow=!slow;$("bSlow").classList.toggle("on",slow);tip(slow?"slow":"normal",slow?"پخش آهسته روشنه":"پخش با سرعت عادی")};
+/* card */
+function card(p,[n,pitch,t,ic,col,tag],key){const c=el(p,"div","","ev");c.style.setProperty("--c",col);
+ const h=el(c,"div","","hd");el(h,"div",ic,"av");const w=el(h,"div");el(w,"div",n,"nm");el(w,"div",tag,"tg");
+ const a=el(c,"div","","ac");const pl=el(a,"button","","pl");const pb=el(pl,"span","▶","pb");const wv=el(pl,"span","","wv");for(let i=0;i<14;i++){const b=el(wv,"i");b.style.animationDelay=(i*.07)+"s";b.style.height=(25+Math.abs(Math.sin(i*1.7))*55)+"%"}
+ const x=el(c,"div","","en");x.hidden=!open.has(key);
+ el(x,"span","بزن روی هر کلمه تا معنیش رو ببینی","hint");t.split(" ").forEach(w=>{const s=el(x,"span",w+" ");s.onclick=()=>{word(w)}});
+ pl.onclick=()=>say(t,pitch,pl);
+ const b=el(a,"button",x.hidden?"📄 متن":"🙈 متن","tx");b.onclick=()=>{x.hidden=!x.hidden;x.hidden?open.delete(key):open.add(key);b.textContent=x.hidden?"📄 متن":"🙈 متن"}}
+/* draw */
+function draw(keep){const v=$("v");v.innerHTML="";
+ const last=Math.min(step,S.length-1);
+ for(let i=0;i<=last;i++){const Q=S[i],past=i<step;
+  const st=el(v,"section","","stage"+(past?" past":""));st.id="st"+i;
+  const sh=el(st,"div","","sh");el(sh,"div",past?"✓":String(i+1),"n");const tw=el(sh,"div");el(tw,"div",Q.title,"t");el(tw,"div",Q.sub,"s");el(sh,"div","","ln");
+  Q.e.forEach((e,j)=>card(st,e,i+"-"+j));
+  const qz=el(st,"div","","qz");el(qz,"div","تحلیل مرحلهٔ "+(i+1),"lb");el(qz,"div",Q.q,"q");
+  if(past){const r=el(qz,"div","","op yes");el(r,"span","✓","k");el(r,"span",Q.o[Q.a]);el(qz,"div","","why").innerHTML="<b>چرا؟</b> ";qz.lastChild.append(Q.why)}
+  else{const fb=el(qz,"div","","fb");Q.o.forEach((o,j)=>{const b=el(qz,"button","","op");el(b,"span",["الف","ب","ج","د","ه"][j],"k");el(b,"span",o);
+   b.onclick=()=>{if(j===Q.a){b.classList.add("yes");qz.querySelectorAll(".op").forEach(x=>x.disabled=true);setTimeout(()=>{step++;save();draw(true)},650)}
+    else{miss++;save();b.classList.remove("no");void b.offsetWidth;b.classList.add("no");fb.textContent="با مدرک‌ها جور درنمیاد. دوباره کارت‌ها رو گوش بده."}}});qz.insertBefore(fb,qz.querySelector(".op"))}}
+ if(step>=S.length){const f=el(v,"section","","stage");f.id="stF";const sh=el(f,"div","","sh");el(sh,"div","🔓","n");const tw=el(sh,"div");el(tw,"div","اعتراف","t");el(tw,"div","پرده‌برداری نهایی","s");el(sh,"div","","ln");
+  card(f,END,"end");const fin=el(f,"div","","fin");const stars=miss===0?3:miss<=2?2:1;
+  el(fin,"div","⭐".repeat(stars)+"☆".repeat(3-stars),"st");el(fin,"h3","پایان فصل ۱");el(fin,"div","تعداد اشتباه: "+miss);
+  el(fin,"div","فصل ۲: اگه کلارا ۲۱:۴۵ اتاق رو ساکت دیده، صدایی که جولیان پنج دقیقه بعد شنید از کجا اومد؟","nx");
+  el(fin,"button","↺ از اول","btn g").onclick=()=>{step=miss=0;open.clear();save();draw();scrollTo(0,0)}}
+ const done=step>=S.length;$("stamp").textContent=done?"SOLVED":"CLASSIFIED";$("stamp").classList.toggle("done",done);
+ const pr=$("prog");pr.innerHTML="";S.forEach((_,i)=>el(pr,"b","",i<step?"d":i===step?"n":""));
+ $("pl1").textContent=done?"پرونده بسته شد":"مرحلهٔ "+(step+1)+" از "+S.length;$("pl2").textContent="اشتباه: "+miss;
+ if(keep)setTimeout(()=>{const t=$(done?"stF":"st"+Math.min(step,S.length-1));t&&t.scrollIntoView({behavior:"smooth",block:"start"})},80)}
+draw();
 </script>
+</body>
+</html>
