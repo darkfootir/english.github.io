@@ -82,6 +82,15 @@ a.hb{text-decoration:none}
 .pl{transform-box:fill-box;transform-origin:center;animation:pl 1.8s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.eq rect,.pl,.mg{animation:none}}
 .hchip{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px}
+.hb.b{background:linear-gradient(135deg,#166534 0%,#15803d 50%,#4d7c0f 100%)}
+.bpage{direction:ltr;text-align:left;font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.85;padding:6px 2px}
+.bpara{margin:0 0 14px}.bw{cursor:pointer}
+.bw.hl{background:rgba(255,214,10,.78);color:#1a1300;border-radius:3px;padding:0 1px}
+.bsn{display:inline}.bfa{display:none}
+.tron .bsn{display:block;margin-top:8px}
+.tron .bfa{display:block;direction:rtl;text-align:right;font-family:system-ui,sans-serif;font-size:15px;color:var(--acc);line-height:1.9;margin:2px 0 8px}
+#bkS{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:21;display:flex;align-items:flex-end}
+#bkCv canvas{max-width:100%;height:auto;border-radius:6px}
 .good{color:var(--acc)}
 #au{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;width:100%;max-height:36vh;border-radius:12px;background:#000;margin:8px 0}.miss{color:var(--bad);text-decoration:underline}
 .bar7{display:flex;align-items:flex-end;gap:6px;height:110px;direction:ltr}.bar7 div{flex:1;text-align:center;font-size:11px;color:var(--mute)}.bar7 i{display:block;background:var(--acc);border-radius:5px 5px 0 0;margin:2px auto 0;width:70%}
@@ -120,6 +129,16 @@ a.hb{text-decoration:none}
       <g fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="30" width="100" height="54" rx="8" fill="#fff" fill-opacity=".14"/><path d="M10 30 L22 8 L104 8 L110 30"/><path d="M34 30 L44 8 M60 30 L70 8 M86 30 L96 8"/></g>
       <path class="pl" d="M52 46 L52 72 L74 59 Z" fill="#fff"/>
       <g fill="#fff" fill-opacity=".85"><rect x="82" y="50" width="20" height="4" rx="2"/><rect x="82" y="60" width="14" height="4" rx="2"/></g>
+    </svg>
+  </button>
+  <button class="hb b" id="goB">
+    <span class="tt">کتاب</span>
+    <span class="ds">صفحه‌های کتاب، ماژیک زرد برای لغت‌ها، ترجمه زیر هر جمله و صدای کتاب</span>
+    <span class="chip" id="cntB"></span>
+    <svg viewBox="0 0 120 90" aria-hidden="true">
+      <g fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M60 20 C48 10 28 10 10 16 L10 76 C28 70 48 70 60 80 Z"/><path d="M60 20 C72 10 92 10 110 16 L110 76 C92 70 72 70 60 80 Z"/></g>
+      <g stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"><path d="M20 30 L48 32 M20 42 L48 44 M20 54 L40 56"/><path d="M72 32 L100 30 M72 44 L100 42"/></g>
+      <rect class="pl" x="72" y="50" width="28" height="9" rx="3" fill="#fde047" fill-opacity=".9"/>
     </svg>
   </button>
   <a class="hb m" id="goM" href="mystery.html">
@@ -216,6 +235,42 @@ a.hb{text-decoration:none}
     <div class="row" style="margin-top:10px;justify-content:flex-start"><button class="main" id="cpSave">ذخیره درس</button><span id="cpSm" class="t"></span></div>
   </div>
 </section>
+
+<section id="vBooks" class="hide">
+  <div class="row" style="margin-top:14px"><button id="hmB">صفحهٔ اصلی</button></div>
+  <h1>کتاب‌ها</h1>
+  <button id="bkNew" class="main" style="width:100%;margin-bottom:12px">+ کتاب جدید</button>
+  <div id="bkList"></div>
+</section>
+<section id="vBookNew" class="hide">
+  <div class="row" style="margin-top:14px"><button id="bnCancel">بازگشت</button></div>
+  <h1>کتاب جدید</h1>
+  <div class="card">
+    <label for="bnN">نام کتاب</label><input type="text" id="bnN">
+    <label for="bnP">فایل PDF کتاب</label><input type="file" id="bnP" accept="application/pdf,.pdf">
+    <label for="bnA">فایل صوتی (اختیاری؛ اگه فصل‌به‌فصله چندتا انتخاب کن)</label><input type="file" id="bnA" accept="audio/*" multiple>
+    <div class="row" style="margin-top:10px;justify-content:flex-start"><button class="main" id="bnSave">ذخیره</button><span id="bnM" class="t"></span></div>
+  </div>
+</section>
+<section id="vBook" class="hide">
+  <div class="row" style="margin-top:14px"><button id="bkBack">بازگشت</button><b id="bkT" style="direction:ltr;unicode-bidi:plaintext;font-size:15px"></b></div>
+  <div class="row" style="justify-content:flex-start;margin:10px 0;flex-wrap:wrap">
+    <button id="bkTr">ترجمه: خاموش</button><button id="bkHl">ماژیک: خاموش</button><button id="bkIm">نمایش: متن</button><button id="bkWd">کلمه‌ها</button><button id="bkMn">دستی</button>
+  </div>
+  <div class="row" style="justify-content:center;gap:10px;margin-bottom:8px"><button id="bkPr">◀ قبلی</button><span id="bkNo" class="t">1 / 1</span><input type="number" id="bkJ" min="1" style="width:64px"><button id="bkG">برو</button><button id="bkNx">بعدی ▶</button></div>
+  <div id="bkMsg" class="t" style="text-align:center;min-height:18px"></div>
+  <div id="bkManP" class="card hide"><div class="t" style="direction:rtl;line-height:1.9;margin-bottom:6px">لغت‌های این صفحه، هر کدوم «کلمه = توضیح». توی صفحه خودکار زرد میشن و با زدن روشون توضیح بالا میاد.</div><textarea id="bkMan" dir="ltr" style="height:150px"></textarea><div class="row" style="margin-top:8px;justify-content:flex-start"><button class="main" id="bkMs">ذخیره</button></div></div>
+  <div id="bkWordsP" class="card hide"></div>
+  <div id="bkPage" class="bpage"></div>
+  <div id="bkAud" class="hide" style="position:sticky;bottom:0;background:var(--panel);padding:8px;border-top:1px solid var(--line);margin-top:12px"><select id="bAs" class="hide" style="width:100%;margin-bottom:6px"></select><audio id="bAu" controls style="width:100%"></audio></div>
+</section>
+
+<div id="bkS" class="hide"><div class="sh">
+  <div class="row"><b id="bsW" style="direction:ltr;font-size:22px"></b><button id="bsX">بستن</button></div>
+  <textarea id="bsM" dir="rtl" style="height:96px;margin:8px 0"></textarea>
+  <div id="bsS" class="t" style="direction:ltr;text-align:left;white-space:pre-wrap;margin-bottom:6px"></div>
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="main" id="bsHl">ماژیک</button><button id="bsSv">ذخیره در لغت‌های من</button><button id="bsSn">ترجمهٔ جمله</button><button id="bsSp">تلفظ</button></div>
+</div></div>
 
 <section id="vLab" class="hide">
   <div class="row" style="margin-top:14px"><button id="lBack">بازگشت</button></div>
@@ -375,7 +430,7 @@ function homeChips(){
   if(W.length)mk(c,"span","📘 "+W.length+" لغت","hchip");}catch(e){}
 }
 var curV="vHome",popping=false;
-function show(id){if(!popping&&id!==curV&&id!=="vHome")history.pushState({v:1},"");curV=id;if(id!=="vPlay")shClose();["vHome","vLib","vClipLib","vForm","vWords","vPlay","vLab","vStats","vClip"].forEach(function(v){$(v).classList.toggle("hide",v!==id)});window.scrollTo(0,0);if(id==="vHome")homeChips()}
+function show(id){if(!popping&&id!==curV&&id!=="vHome")history.pushState({v:1},"");curV=id;if(id!=="vPlay")shClose();["vHome","vLib","vClipLib","vForm","vWords","vPlay","vLab","vStats","vClip","vBooks","vBookNew","vBook"].forEach(function(v){$(v).classList.toggle("hide",v!==id)});window.scrollTo(0,0);if(id==="vHome")homeChips()}
 
 /* ---------- cover art ---------- */
 function toCover(blob){return new Promise(function(res){
@@ -461,9 +516,9 @@ function makeCov(blob){
 /* ---------- library ---------- */
 function refresh(){
   tx("readonly",function(s){return s.getAll()}).then(function(all){
-    all.sort(function(a,b){return b.added-a.added});songs=all;bkCheck(all.length);
+    all.sort(function(a,b){return b.added-a.added});songs=all.filter(function(x){return x.kind!=="book"});books=all.filter(function(x){return x.kind==="book"});bkCheck(all.length);
     listUrls.forEach(function(u){URL.revokeObjectURL(u)});listUrls=[];
-    renderClips(all);homeChips();$("cntC").textContent=all.filter(function(x){return x.kind==="clip"}).length+" کلیپ";$("cntS").textContent=all.filter(function(x){return x.kind!=="clip"}).length+" آهنگ";all=all.filter(function(x){return x.kind!=="clip"});var box=$("list");box.innerHTML="";
+    renderClips(all);renderBooks();homeChips();$("cntB").textContent=books.length+" کتاب";$("cntC").textContent=all.filter(function(x){return x.kind==="clip"}).length+" کلیپ";$("cntS").textContent=all.filter(function(x){return x.kind!=="clip"&&x.kind!=="book"}).length+" آهنگ";all=all.filter(function(x){return x.kind!=="clip"&&x.kind!=="book"});var box=$("list");box.innerHTML="";
     if(!all.length){var e=document.createElement("div");e.className="empty";e.textContent="هنوز آهنگی اضافه نکردی. دکمهٔ بالا رو بزن، mp3 و متن رو بده و بقیه‌اش خودکاره.";box.appendChild(e);return}
     all.forEach(function(s){
       var d=document.createElement("div");d.className="song";d.tabIndex=0;
@@ -822,7 +877,7 @@ $("cpBack").onclick=function(){if(CP.busy)return;show("vClipLib")};
 $("goS").onclick=function(){show("vLib")};$("goC").onclick=function(){show("vClipLib")};
 $("hmS").onclick=function(){show("vHome")};$("hmC").onclick=function(){show("vHome")};
 
-var wl=null,rec=null,shI=-1,shUrl=null,shT=null;
+var wl=null,rcr=null,shI=-1,shUrl=null,shT=null;
 function keepAwake(){if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(x){wl=x}).catch(function(){})}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&CP.busy)keepAwake()});
 /* تکه‌تکه و با ذخیرهٔ پیشرفت، تا اگه اپ بسته شد از همون‌جا ادامه بده */
@@ -846,13 +901,13 @@ function transcribe(p,a,f,msg){
 /* دکمهٔ برگشت گوشی: یک صفحه عقب */
 window.addEventListener("popstate",function(){
   if(!$("sheet").classList.contains("hide")){closeSheet();history.pushState({v:1},"");return}
-  var btn={vLib:"hmS",vClipLib:"hmC",vForm:"cancel",vWords:"wBack",vPlay:"back",vLab:"lBack",vStats:"stBack",vClip:"cpBack"}[curV];
+  var btn={vLib:"hmS",vClipLib:"hmC",vForm:"cancel",vWords:"wBack",vPlay:"back",vLab:"lBack",vStats:"stBack",vClip:"cpBack",vBooks:"hmB",vBookNew:"bnCancel",vBook:"bkBack"}[curV];
   if(!btn){history.back();return}
   var was=curV;popping=true;$(btn).click();popping=false;
   if(curV===was||curV!=="vHome")history.pushState({v:1},"");
 });
 /* شدویینگ اختیاری */
-function shStop(){clearTimeout(shT);if(rec&&rec.state==="recording")rec.stop()}
+function shStop(){clearTimeout(shT);if(rcr&&rcr.state==="recording")rcr.stop()}
 function shClose(){if(!$("shp"))return;shI=-1;shStop();$("shp").classList.add("hide")}
 function shShow(words,ok){var box=$("shT");box.innerHTML="";words.forEach(function(w,i){var s=mk(box,"span",w+" ");if(ok)s.style.color=ok[i]?"var(--acc)":"var(--bad)"})}
 $("shb").onclick=function(){
@@ -863,21 +918,21 @@ $("shb").onclick=function(){
   $("shA").classList.add("hide");$("shp").classList.remove("hide");
 };
 $("shX").onclick=shClose;
-$("shO").onclick=function(){if(shI<0||(rec&&rec.state==="recording"))return;$("shA").pause();sDone=false;sLine=-1;start(shI)};
+$("shO").onclick=function(){if(shI<0||(rcr&&rcr.state==="recording"))return;$("shA").pause();sDone=false;sLine=-1;start(shI)};
 $("shR").onclick=function(){
-  if(rec&&rec.state==="recording"){shStop();return}
+  if(rcr&&rcr.state==="recording"){shStop();return}
   var line=shI,msg=function(t){$("shM").textContent=t};
   if(line<0||$("shR").disabled)return;
   au.pause();$("shA").pause();$("shR").disabled=true;
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
     var parts=[];$("shR").disabled=false;
     if(shI!==line){s.getTracks().forEach(function(t){t.stop()});return}
-    rec=new MediaRecorder(s);
-    rec.ondataavailable=function(e){parts.push(e.data)};
-    rec.onstop=function(){
+    rcr=new MediaRecorder(s);
+    rcr.ondataavailable=function(e){parts.push(e.data)};
+    rcr.onstop=function(){
       s.getTracks().forEach(function(t){t.stop()});$("shR").textContent="ضبط";
       if(shI!==line)return;
-      var blob=new Blob(parts,{type:rec.mimeType});
+      var blob=new Blob(parts,{type:rcr.mimeType});
       if(shUrl)URL.revokeObjectURL(shUrl);shUrl=URL.createObjectURL(blob);$("shA").src=shUrl;$("shA").classList.remove("hide");
       msg("در حال بررسی...");$("shR").disabled=true;
       decodeAudio(blob).then(function(a){
@@ -891,7 +946,7 @@ $("shR").onclick=function(){
       }).catch(function(e){msg(e.message==="quiet"?"صدایی شنیده نشد. نزدیک‌تر به گوشی بگو.":"بررسی انجام نشد. دوباره امتحان کن.")})
       .then(function(){$("shR").disabled=false});
     };
-    rec.start();$("shR").textContent="⏹ تموم";msg("دارم گوش می‌دم...");
+    rcr.start();$("shR").textContent="⏹ تموم";msg("دارم گوش می‌دم...");
     shT=setTimeout(shStop,20000);
   }).catch(function(){$("shR").disabled=false;msg("به میکروفون دسترسی ندارم. اجازه‌اش رو از تنظیمات بده.")});
 };
@@ -973,6 +1028,192 @@ $("cpSave").onclick=function(){
   tx("readwrite",function(s){return s.put(o)}).then(function(){try{localStorage.removeItem("cpJob")}catch(e){}refresh();show("vClipLib")}).catch(function(){$("cpSm").textContent="ذخیره نشد. شاید حافظه پر باشه."});
 };
 
+/* ---------- books ---------- */
+var BK=null,BS=null,books=[],PDFJS=null,bkAu=null;
+function bmGet(id){var m=lget("eli_bm_"+id,{});m.hl=m.hl||[];m.man=m.man||{};m.trs=m.trs||{};m.pos=m.pos||1;return m}
+function bmSet(){lset("eli_bm_"+BK.id,BK.m)}
+function bkMsg(t){$("bkMsg").textContent=t||""}
+function bookExport(o){return Promise.all([toB64(o.pdf)].concat((o.audios||[]).map(toB64))).then(function(r){return{kind:"book",id:o.id,name:o.name,added:o.added,data:r[0],auds:r.slice(1),m:bmGet(o.id)}})}
+function bookImport(x){
+  return fetch(x.data).then(function(r){return r.blob()}).then(function(pdf){
+    return Promise.all((x.auds||[]).map(function(a){return fetch(a).then(function(r){return r.blob()})})).then(function(auds){
+      lset("eli_bm_"+x.id,x.m||{});
+      return tx("readwrite",function(s){return s.put({id:x.id,name:x.name,kind:"book",pdf:pdf,audios:auds,added:x.added})});
+    });
+  });
+}
+function renderBooks(){
+  var box=$("bkList");box.innerHTML="";
+  if(!books.length){mk(box,"div","هنوز کتابی اضافه نکردی. دکمهٔ بالا رو بزن.","empty");return}
+  books.forEach(function(b){
+    var d=mk(box,"div",null,"song");d.tabIndex=0;var l=mk(d,"div",null,"txt");mk(l,"b",b.name).style.cssText="direction:ltr;unicode-bidi:plaintext";l.appendChild(document.createElement("br"));
+    mk(l,"small","صفحهٔ "+bmGet(b.id).pos+(b.audios&&b.audios.length?" | صوت دارد":""));
+    var dl=mk(d,"button","حذف","del");
+    dl.onclick=function(e){e.stopPropagation();if(dl.dataset.s){try{localStorage.removeItem("eli_bm_"+b.id)}catch(x){}tx("readwrite",function(st){return st.delete(b.id)}).then(refresh)}else{dl.dataset.s=1;dl.textContent="مطمئنی؟";setTimeout(function(){dl.dataset.s="";dl.textContent="حذف"},2500)}};
+    d.onclick=function(){openBook(b)};
+  });
+}
+$("goB").onclick=function(){show("vBooks")};$("hmB").onclick=function(){show("vHome")};
+$("bkNew").onclick=function(){$("bnN").value="";$("bnP").value="";$("bnA").value="";$("bnM").textContent="";show("vBookNew")};
+$("bnCancel").onclick=function(){show("vBooks")};
+$("bnSave").onclick=function(){
+  var f=$("bnP").files[0],n=$("bnN").value.trim();
+  if(!f){$("bnM").textContent="فایل PDF رو انتخاب کن.";return}
+  if(!n)n=f.name.replace(/\.[^.]+$/,"");
+  tx("readwrite",function(s){return s.put({id:Date.now()+"",name:n,kind:"book",pdf:f,audios:[].slice.call($("bnA").files),added:Date.now()})})
+    .then(function(){refresh();show("vBooks")}).catch(function(){$("bnM").textContent="ذخیره نشد. شاید حافظه پر باشه."});
+};
+function loadPdfjs(){
+  if(PDFJS)return Promise.resolve(PDFJS);
+  var base="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+  return import(base+"pdf.min.mjs").then(function(m){
+    return fetch(base+"pdf.worker.min.mjs").then(function(r){return r.blob()}).then(function(b){m.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([b],{type:"text/javascript"}))})
+      .catch(function(){m.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.mjs"}).then(function(){PDFJS=m;return m});
+  });
+}
+function openBook(b){
+  BK={id:b.id,rec:b,m:bmGet(b.id),pdf:null,page:1,n:0,tr:false,hlOn:false,img:false,paras:[],sents:[],fa:[],ents:[]};
+  $("bkT").textContent=b.name;$("bkPage").innerHTML="";bkMsg("در حال باز کردن کتاب (بار اول کتابخونهٔ PDF دانلود میشه و نت لازمه)...");
+  ["bkTr","bkHl","bkIm"].forEach(function(i){});$("bkTr").textContent="ترجمه: خاموش";$("bkHl").textContent="ماژیک: خاموش";$("bkIm").textContent="نمایش: متن";
+  $("bkManP").classList.add("hide");$("bkWordsP").classList.add("hide");
+  show("vBook");
+  var as=b.audios||[];$("bkAud").classList.toggle("hide",!as.length);
+  if(as.length){var sel=$("bAs");sel.innerHTML="";as.forEach(function(a,i){var o=mk(sel,"option",a.name||("فایل "+(i+1)));o.value=i});sel.classList.toggle("hide",as.length<2);sel.onchange=function(){setAud(+sel.value)};setAud(0)}
+  loadPdfjs().then(function(){return b.pdf.arrayBuffer()}).then(function(buf){return PDFJS.getDocument({data:buf}).promise}).then(function(doc){
+    BK.pdf=doc;BK.n=doc.numPages;$("bkJ").max=BK.n;bkMsg("");goPage(BK.m.pos||1);
+  }).catch(function(){bkMsg("PDF باز نشد. نت لازمه و ممکنه سایت jsDelivr بدون فیلترشکن باز نشه.")});
+}
+function setAud(i){var a=$("bAu");if(bkAu)URL.revokeObjectURL(bkAu);bkAu=URL.createObjectURL(BK.rec.audios[i]);a.src=bkAu}
+$("bkBack").onclick=function(){if(!BK)return show("vBooks");$("bAu").pause();if(BK.pdf)try{BK.pdf.destroy()}catch(e){}BK=null;refresh();show("vBooks")};
+function goPage(p){if(!BK||!BK.pdf)return;p=Math.max(1,Math.min(BK.n,p||1));BK.page=p;BK.m.pos=p;bmSet();renderPage();window.scrollTo(0,0)}
+$("bkPr").onclick=function(){goPage(BK.page-1)};$("bkNx").onclick=function(){goPage(BK.page+1)};
+$("bkG").onclick=function(){goPage(parseInt($("bkJ").value,10))};
+function structure(items){
+  var ls=[];
+  items.forEach(function(it){
+    if(!it.str||!it.transform)return;var y=it.transform[5],x=it.transform[4],h=it.height||Math.abs(it.transform[3])||10,l=ls[ls.length-1];
+    if(l&&Math.abs(l.y-y)<Math.max(2,h*0.45)){var need=l.t&&!/\s$/.test(l.t)&&!/^\s/.test(it.str)&&(x-l.xe>h*0.12);l.t+=(need?" ":"")+it.str;l.xe=x+(it.width||0)}
+    else ls.push({t:it.str,y:y,h:h,xe:x+(it.width||0)});
+  });
+  ls=ls.map(function(l){l.t=l.t.replace(/\s+/g," ").trim();return l}).filter(function(l){return l.t&&!/^\d{1,3}$/.test(l.t)});
+  var paras=[],cur=[],prev=null;
+  ls.forEach(function(l){
+    if(prev&&(prev.y-l.y)>prev.h*1.9){paras.push(cur);cur=[]}
+    cur.push(l.t);prev=l;
+  });
+  if(cur.length)paras.push(cur);
+  return paras.map(function(p){var t=p[0];for(var i=1;i<p.length;i++)t+=(/[a-z]-$/.test(t)&&/^[a-z]/.test(p[i])?"":" ")+p[i];return t.replace(/([a-z])- ([a-z])/g,"$1$2")});
+}
+function sentsOf(t){
+  t=t.replace(/\b(Mr|Mrs|Ms|Dr|St|Prof)\./g,"$1\u0001");
+  return t.split(/(?<=[.!?…]["”’')]?)\s+(?=["“‘'(]?[A-Z0-9])/).map(function(x){return x.replace(/\u0001/g,".").trim()}).filter(Boolean);
+}
+function renderPage(){
+  var box=$("bkPage");box.innerHTML="";$("bkNo").textContent=BK.page+" / "+BK.n;$("bkMan").value=BK.m.man[BK.page]||"";
+  var pn=BK.page;
+  BK.pdf.getPage(pn).then(function(pg){
+    if(BK.page!==pn)return;
+    if(BK.img){
+      var vp0=pg.getViewport({scale:1}),w=Math.max(280,box.clientWidth||340),k=w/vp0.width*Math.min(window.devicePixelRatio||1,2),vp=pg.getViewport({scale:k}),cv=document.createElement("canvas");
+      cv.width=vp.width;cv.height=vp.height;box.className="bpage";var wrap=mk(box,"div");wrap.id="bkCv";wrap.appendChild(cv);
+      return pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+    }
+    return pg.getTextContent().then(function(tc){
+      if(BK.page!==pn)return;
+      BK.paras=structure(tc.items).map(sentsOf);BK.sents=[];BK.paras.forEach(function(p){p.forEach(function(s){BK.sents.push(s)})});
+      drawText();if(BK.tr)ensureTr();
+    });
+  }).catch(function(){bkMsg("این صفحه خونده نشد.")});
+}
+function parseMan(t){var out=[];String(t||"").split("\n").forEach(function(l){var i=l.indexOf("=");if(i>0&&l.slice(0,i).trim())out.push({w:l.slice(0,i).trim(),exp:l.slice(i+1).trim(),man:1});else if(out.length&&l.trim())out[out.length-1].exp+="\n"+l.trim()});return out}
+function bkEntries(p){var out=[];(BK.m.hl||[]).forEach(function(h,i){if(h.p===p)out.push({w:h.w,exp:h.fa||"",hi:i})});return out.concat(parseMan(BK.m.man[p]))}
+function markTokens(sent,toks,ents){
+  var low=sent.toLowerCase().replace(/\u2019/g,"'"),offs=[],o=0;
+  toks.forEach(function(k){offs.push(o);o+=k.t.length});
+  ents.forEach(function(e,ei){
+    var ph=e.w.toLowerCase().replace(/\u2019/g,"'").replace(/\s+/g," "),i=-1,from=0;if(!ph)return;
+    while((i=low.indexOf(ph,from))>-1){
+      var j=i+ph.length;from=j;
+      if(/[a-z']/.test(low[i-1]||" ")||/[a-z']/.test(low[j]||" "))continue;
+      toks.forEach(function(k,ti){if(k.word&&offs[ti]<j&&offs[ti]+k.t.length>i&&k.e==null)k.e=ei});
+    }
+  });
+}
+function drawText(){
+  var box=$("bkPage");box.innerHTML="";box.className="bpage"+(BK.tr?" tron":"");BK.fa=[];BK.ents=bkEntries(BK.page);var si=0,cache=BK.m.trs[BK.page]||[];
+  if(!BK.sents.length){mk(box,"div","متنی تو این صفحه پیدا نشد (شاید فقط تصویره). دکمهٔ «نمایش» رو بزن تا خود صفحه رو ببینی.","t").style.direction="rtl";return}
+  BK.paras.forEach(function(p){
+    var pe=mk(box,"p",null,"bpara");
+    p.forEach(function(sent){
+      var sn=mk(pe,"span",null,"bsn"),toks=sent.split(/([A-Za-z\u2019'][A-Za-z\u2019'-]*)/).map(function(t,i){return{t:t,word:i%2===1}});
+      markTokens(sent,toks,BK.ents);
+      toks.forEach(function(k){
+        if(!k.word){if(k.t)sn.appendChild(document.createTextNode(k.t));return}
+        var w=mk(sn,"span",k.t,"bw"+(k.e!=null?" hl":""));w.dataset.s=si;if(k.e!=null)w.dataset.e=k.e;
+      });
+      pe.appendChild(document.createTextNode(" "));
+      BK.fa.push(mk(pe,"span",cache[si]||(BK.tr?"...":""),"bfa"));si++;
+    });
+  });
+}
+function ensureTr(){
+  var p=BK.page,arr=BK.m.trs[p]||(BK.m.trs[p]=[]),idxs=[];
+  BK.sents.forEach(function(s,i){if(!arr[i])idxs.push(i)});
+  if(!idxs.length)return;var n=0;bkMsg("ترجمه: 0 از "+idxs.length);
+  pool3(idxs,function(i){return trAny(BK.sents[i]).then(function(t){if(!BK||BK.page!==p)return;arr[i]=t||"";if(BK.fa[i])BK.fa[i].textContent=t||"(ترجمه نشد؛ نت لازمه)";n++;bkMsg("ترجمه: "+n+" از "+idxs.length)})})
+    .then(function(){if(BK&&BK.page===p){bmSet();bkMsg("")}});
+}
+$("bkTr").onclick=function(){BK.tr=!BK.tr;$("bkTr").textContent="ترجمه: "+(BK.tr?"روشن":"خاموش");if(BK.img)return;drawText();if(BK.tr)ensureTr()};
+$("bkHl").onclick=function(){BK.hlOn=!BK.hlOn;$("bkHl").textContent="ماژیک: "+(BK.hlOn?"روشن":"خاموش");bkMsg(BK.hlOn?"روی هر کلمه بزنی زرد میشه؛ دوباره بزنی پاک میشه.":"")};
+$("bkIm").onclick=function(){BK.img=!BK.img;$("bkIm").textContent="نمایش: "+(BK.img?"صفحه":"متن");renderPage()};
+$("bkMn").onclick=function(){$("bkWordsP").classList.add("hide");$("bkManP").classList.toggle("hide")};
+$("bkMs").onclick=function(){BK.m.man[BK.page]=$("bkMan").value;bmSet();drawText();if(BK.tr)ensureTr();bkMsg("ذخیره شد.")};
+$("bkWd").onclick=function(){
+  var P=$("bkWordsP");$("bkManP").classList.add("hide");if(!P.classList.contains("hide")){P.classList.add("hide");return}
+  P.innerHTML="";var all=[];
+  (BK.m.hl||[]).forEach(function(h){all.push({p:h.p,w:h.w,exp:h.fa||""})});
+  Object.keys(BK.m.man).forEach(function(p){parseMan(BK.m.man[p]).forEach(function(e){all.push({p:+p,w:e.w,exp:e.exp})})});
+  all.sort(function(a,b){return a.p-b.p});
+  if(!all.length){mk(P,"div","هنوز کلمه‌ای علامت نزدی.","t");P.classList.remove("hide");return}
+  mk(P,"button","همه رو به لغت‌های من اضافه کن","main").onclick=function(){var n=0;all.forEach(function(e){var w=e.w.toLowerCase();if(findW(w)<0){W.push({w:w,fa:(e.exp||"").split("\n")[0].slice(0,80),ctx:"",song:BK.rec.name,box:0,added:Date.now()});n++}});saveW();bkMsg(n+" لغت اضافه شد.")};
+  all.forEach(function(e){var r=mk(P,"div");r.style.cssText="border-top:1px solid var(--line);padding:8px 0;cursor:pointer";var t=mk(r,"div");t.style.cssText="display:flex;justify-content:space-between;gap:8px";mk(t,"b",e.w).style.direction="ltr";mk(t,"span","صفحهٔ "+e.p,"t");
+    if(e.exp)mk(r,"div",e.exp.split("\n")[0].slice(0,90),"t").style.cssText="direction:rtl;margin-top:2px";
+    r.onclick=function(){P.classList.add("hide");goPage(e.p)}});
+  P.classList.remove("hide");
+};
+$("bkPage").onclick=function(ev){var w=ev.target.closest&&ev.target.closest(".bw");if(w)bkTap(w)};
+function bkTap(w){
+  var word=w.textContent.replace(/\u2019/g,"'").replace(/^'+|'+$/g,"").toLowerCase(),e=w.dataset.e!=null?BK.ents[+w.dataset.e]:null;
+  if(BK.hlOn){
+    if(e){if(e.man){bkMsg("این از بخش «دستی» اومده؛ از همون‌جا پاکش کن.");return}BK.m.hl.splice(e.hi,1)}
+    else BK.m.hl.push({p:BK.page,w:word,fa:""});
+    bmSet();drawText();return;
+  }
+  BS={word:word,e:e,si:+w.dataset.s};
+  $("bsW").textContent=e&&e.w.indexOf(" ")>0?e.w:word;$("bsS").textContent="";
+  var m=$("bsM");m.value=e&&e.exp?e.exp:"در حال ترجمه...";$("bkS").classList.remove("hide");
+  if(!(e&&e.exp))trAny(word).then(function(t){if(BS&&BS.word===word&&m.value==="در حال ترجمه...")m.value=t||""});
+}
+function bsClose(){$("bkS").classList.add("hide");BS=null}
+$("bsX").onclick=bsClose;
+$("bkS").onclick=function(ev){if(ev.target===$("bkS"))bsClose()};
+$("bsHl").onclick=function(){
+  if(!BS)return;var t=$("bsM").value.trim();if(t==="در حال ترجمه...")t="";
+  if(BS.e){if(!BS.e.man&&BS.e.hi!=null)BK.m.hl[BS.e.hi].fa=t}else BK.m.hl.push({p:BK.page,w:BS.word,fa:t});
+  bmSet();bsClose();drawText();
+};
+$("bsSv").onclick=function(){
+  if(!BS)return;var t=$("bsM").value.trim().split("\n")[0].slice(0,80);if(t==="در حال ترجمه...")t="";
+  var w=(BS.e&&BS.e.w||BS.word).toLowerCase();
+  if(findW(w)<0){W.push({w:w,fa:t,ctx:BK.sents[BS.si]||"",song:BK.rec.name,box:0,added:Date.now()});saveW()}
+  bkMsg("به لغت‌های من اضافه شد.");bsClose();
+};
+$("bsSn").onclick=function(){
+  if(!BS)return;var s=BK.sents[BS.si]||"",el=$("bsS");el.textContent=s+"\n...";
+  trAny(s).then(function(t){el.textContent=s+"\n"+(t||"(ترجمه نشد)")});
+};
+$("bsSp").onclick=function(){if(!BS||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(BS.word);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)};
+
 /* ---------- stats page ---------- */
 function fmtMin(s){var m=Math.round(s/60);return m>=60?(m/60|0)+" ساعت و "+m%60+" دقیقه":m+" دقیقه"}
 function showStats(){
@@ -1003,7 +1244,7 @@ $("exp").onclick=function(){
   libSay("در حال آماده‌سازی...");
   tx("readonly",function(s){return s.getAll()}).then(function(all){
     if(!all.length&&!W.length){libSay("چیزی برای پشتیبان‌گیری نیست.");return}
-    return Promise.all(all.map(function(o){return Promise.all([toB64(o.audio),o.cover?toB64(o.cover):Promise.resolve(null)]).then(function(r){return{id:o.id,name:o.name,lrc:o.lrc,tr:o.tr,notes:o.notes||"",vocab:o.vocab||"",added:o.added,data:r[0],cover:r[1],kind:o.kind||"",video:!!o.video}})})).then(function(list){
+    return Promise.all(all.map(function(o){if(o.kind==="book")return bookExport(o);return Promise.all([toB64(o.audio),o.cover?toB64(o.cover):Promise.resolve(null)]).then(function(r){return{id:o.id,name:o.name,lrc:o.lrc,tr:o.tr,notes:o.notes||"",vocab:o.vocab||"",added:o.added,data:r[0],cover:r[1],kind:o.kind||"",video:!!o.video}})})).then(function(list){
       var blob=new Blob([JSON.stringify({v:1,songs:list,words:W})],{type:"application/json"});
       var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="english-songs-backup.json";
       document.body.appendChild(a);a.click();a.remove();
@@ -1018,6 +1259,7 @@ $("impf").onchange=function(){
   f.text().then(function(t){
     var o=JSON.parse(t),list=o.songs||[],n=0;(o.words||[]).forEach(function(x){if(x&&x.w&&findW(x.w)<0)W.push(x)});saveW();
     return list.reduce(function(p,x){return p.then(function(){
+      if(x.kind==="book")return bookImport(x).then(function(){n++});
       return fetch(x.data).then(function(r){return r.blob()}).then(function(b){
         return (x.cover?fetch(x.cover).then(function(r){return r.blob()}).catch(function(){return null}):Promise.resolve(null)).then(function(cv){
           return tx("readwrite",function(s){return s.put({id:x.id,name:x.name,lrc:x.lrc,tr:x.tr,notes:x.notes||"",vocab:x.vocab||"",added:x.added,audio:b,cover:cv,kind:x.kind||"",video:!!x.video})});
