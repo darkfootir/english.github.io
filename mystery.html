@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e0b0d">
 <title>پروندهٔ جزر و مد</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&family=Lora:wght@500;600&family=Special+Elite&display=swap">
 <style>
 :root{--bg:#0e0b0d;--panel:#1a1417;--panel2:#231b1f;--ink:#f1e9e1;--mute:#9a8f88;--acc:#f5b94c;--acc2:#e0892f;--ok:#5eead4;--bad:#f87171;--line:#ffffff17}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -14,7 +15,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .wrap{max-width:560px;margin:0 auto;padding:0 14px}
 /* top bar */
 .top{position:sticky;top:0;z-index:20;background:#0e0b0dd9;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.top .wrap{display:flex;align-items:center;gap:6px;height:54px}
+.top .wrap{display:flex;align-items:center;gap:5px;height:54px}
 .top a{color:var(--ink);text-decoration:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--panel)}
 .top h1{flex:1;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:38px;height:38px;border-radius:12px;background:var(--panel);display:grid;place-items:center;font-size:17px;position:relative}
@@ -54,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .pl.on .wv i{background:var(--c);opacity:1;animation:wv .8s ease-in-out infinite}
 @keyframes wv{50%{height:95%}}
 .tx{background:var(--panel2);border-radius:14px;padding:0 14px;font-weight:600;font-size:13px;color:var(--mute)}
-.en{direction:ltr;text-align:left;font:18px/2 Georgia,serif;padding:6px 18px 16px;border-top:1px dashed var(--line);margin-top:2px}
+.en{direction:ltr;text-align:left;font:18px/2 Lora,Georgia,serif;padding:6px 18px 16px;border-top:1px dashed var(--line);margin-top:2px}
 .en span{border-radius:5px;cursor:pointer;padding:1px 0}.en span:active,.en span.hl{background:#f5b94c33;color:var(--acc)}
 .en[hidden]{display:none}
 .hint{font-size:11.5px;color:var(--mute);direction:rtl;text-align:right;display:block;margin-bottom:4px;font-family:Vazirmatn,sans-serif}
@@ -86,7 +87,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #sh h3{margin:0 0 10px;font-size:17px}
 .gw{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .gw button{width:34px;height:34px;border-radius:10px;background:var(--panel2);flex:none}
-.gw b{font-family:Georgia,serif;direction:ltr;min-width:96px;text-align:left}
+.gw b{font-family:Lora,Georgia,serif;direction:ltr;min-width:96px;text-align:left}
 .gw span{color:var(--mute);font-size:13px;line-height:1.6}
 .tl{position:relative;padding-right:22px}
 .tl::before{content:"";position:absolute;right:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
@@ -94,35 +95,66 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .te.x::before{background:var(--bad)}.te b{font:700 13px ui-monospace,monospace;color:var(--acc);direction:ltr;display:block;text-align:right}.te.x b{color:var(--bad)}
 textarea{width:100%;min-height:200px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;resize:vertical}
 /* toast */
-#tip{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:536px;margin:auto;z-index:50;background:#2d1d10;border:1px solid #f5b94c55;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px #000a;transform:translateY(140%);transition:.3s}
+#tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:536px;margin:auto;z-index:50;background:#2d1d10;border:1px solid #f5b94c55;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px #000a;transform:translateY(140%);transition:.3s}
 #tip.on{transform:none}
-#tip b{font:700 17px Georgia,serif;direction:ltr;color:var(--acc)}#tip span{flex:1}
+#tip b{font:700 17px Lora,Georgia,serif;direction:ltr;color:var(--acc)}#tip span{flex:1}
 #tip button{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#2a1800}
-
-.dock{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#0e0b0df2;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.dock div{display:flex;max-width:560px;margin:auto}
-.dock button{flex:1;padding:7px 0 6px;font-size:11px;color:var(--mute);line-height:1.5}
-.dock button i{display:block;font-size:20px;font-style:normal;line-height:1.3}
-.dock button:active{color:var(--acc)}
-.ch{font-size:12px;color:var(--mute);background:#ffffff0d;border-radius:10px;padding:6px 10px;margin:-4px 0 6px}
-.sp{background:var(--panel2);border-radius:16px;padding:12px;margin:10px 0;border-right:4px solid var(--c)}
-.sp .h{display:flex;align-items:center;gap:10px}.sp .h .av{width:38px;height:38px;font-size:19px}
-.sp .h small{color:var(--mute);display:block;line-height:1.4}
-.sp ul{margin:8px 0 6px;padding:0 18px 0 0;font-size:13px;color:var(--mute)}
-.sp ul:empty{display:none}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips button{font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);color:var(--mute)}
-.chips button.on{color:#111;font-weight:700}
-.chips button.k1.on{background:var(--ok);border-color:var(--ok)}.chips button.k2.on{background:var(--acc);border-color:var(--acc)}.chips button.k3.on{background:var(--bad);border-color:var(--bad)}.chips button.k0.on{background:#fff;border-color:#fff}
-.qw{font:700 30px Georgia,serif;direction:ltr;text-align:center;margin:10px 0 2px}
-.qc{text-align:center;color:var(--mute);font-size:12px;margin-bottom:6px}
+/* v2 */
+.stage{position:relative}
+.ev{animation:up .5s both;animation-delay:calc(var(--i,0)*.1s)}
+.wave{position:absolute;inset:auto 0 0 0;width:100%;height:30px;pointer-events:none}
+.wave path{animation:wvm 7s linear infinite}
+@keyframes wvm{to{transform:translateX(-120px)}}
+.nstamp{position:absolute;top:-8px;left:8px;z-index:3;pointer-events:none;border:3px solid var(--acc);color:var(--acc);border-radius:10px;padding:2px 14px;background:#0e0b0de6;font:800 14px/1.7 sans-serif;letter-spacing:1px;transform:rotate(-8deg);animation:thud 2.4s both}
+@keyframes thud{0%{opacity:0;transform:scale(2.6) rotate(-18deg)}12%{opacity:1;transform:scale(.92) rotate(-8deg)}18%{transform:scale(1.05) rotate(-8deg)}24%,78%{opacity:1;transform:scale(1) rotate(-8deg)}100%{opacity:0;transform:scale(1) rotate(-8deg)}}
+.en span.hl{background:#f5b94c40;color:var(--acc);box-shadow:0 0 0 2px #f5b94c40}
+.fa{direction:rtl;text-align:right;font:14px/2 Vazirmatn,sans-serif;color:var(--mute);margin-top:8px;padding:8px 12px;background:#ffffff0a;border-radius:10px}
+.fa[hidden]{display:none}
+.fb2{display:block;margin-top:8px;padding:2px 12px;font:600 12px/2 Vazirmatn,sans-serif;direction:rtl}
+.lnk{margin-top:8px;font-size:12px;color:var(--acc);padding:2px 0;position:relative;z-index:1}
+.gd{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gi{font-size:26px;width:40px;text-align:center;flex:none}
+.gd b{color:var(--acc)}.gd div div{font-size:13.5px;color:var(--mute);line-height:1.8}
+@media (prefers-reduced-motion:reduce){.wave path,.ev{animation:none}.nstamp{display:none}}
+/* v3 polish */
+:root{--line2:#f5b94c26}
+.i{width:20px;height:20px;flex:none;display:block}
+.top h1{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.2px}.top h1 .i{color:var(--acc)}.top h1 span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.top a,.ib{background:transparent;border:1px solid var(--line2);color:var(--mute);transition:.2s}
+.top a:active,.ib:active{transform:scale(.94)}
+.ib.gold{color:var(--acc)}.ib.on{background:var(--acc);color:#2a1800;border-color:var(--acc)}
+.case,.stamp,.nstamp,.qz .lb{font-family:"Special Elite",ui-monospace,monospace;font-weight:400}
+.stamp{font-size:13px}
+.hero{border-color:var(--line2)}
+.hero h2{background:linear-gradient(90deg,#f1e9e1 30%,#f5b94c);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.sh .n{background:transparent;border:1.5px solid var(--acc);color:var(--acc);font:600 15px Lora,serif}.sh .n .i{width:17px;height:17px}
+.stage.past .n{background:transparent;border-color:var(--ok);color:var(--ok)}
+.sh .t{font-weight:800;letter-spacing:.2px}
+.ev{background:linear-gradient(180deg,#201a1d,#1a1417);border-color:var(--line2);box-shadow:0 8px 20px #0007}
+.av{color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}.av .i{width:22px;height:22px}
+.ev .tg{display:inline-block;padding:0 9px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);border-radius:999px;font-size:10.5px;line-height:1.7;margin-top:2px}
+.tx{display:flex;align-items:center;gap:6px;border:1px solid var(--line2);color:var(--ink);font-weight:600}.tx .i{width:16px;height:16px;color:var(--acc)}
+.fb2{display:flex;width:max-content;margin:10px 0 0 auto;align-items:center;gap:6px;padding:2px 12px;background:transparent;border:1px solid var(--line2);color:var(--ink);border-radius:999px}.fb2 .i{width:15px;height:15px;color:var(--acc)}
+.fa{border-inline-start:2px solid var(--acc);border-radius:4px 10px 10px 4px;color:#c9beb6}
+.en{color:#f1e9e1}
+.qz{border-color:var(--line2)}.qz .lb{letter-spacing:2px}
+.fin .st{color:var(--acc);letter-spacing:8px}
+.lnk{display:inline-flex;align-items:center;gap:6px}.lnk .i{width:15px;height:15px}
+.gw button{color:var(--acc)}.gw button .i{width:17px;height:17px;margin:auto}
+#tip button .i{width:18px;height:18px;margin:auto}
+#sh h3{font-weight:800;color:var(--acc);letter-spacing:.3px}
+.gi{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);color:var(--acc)}.gi .i{width:22px;height:22px}
 </style>
 </head>
 <body>
 <div class="top"><div class="wrap">
   <a href="index.html" aria-label="بازگشت">→</a>
   <h1>🕵️ پروندهٔ جزر و مد</h1>
+  <button class="ib" id="bSnd" title="افکت‌های صوتی">🔔</button>
   <button class="ib" id="bSlow" title="پخش آهسته">🐢</button>
+  <button class="ib" id="bTl" title="خط زمانی">⏱</button>
+  <button class="ib" id="bW" title="لغت‌ها">📖</button>
+  <button class="ib" id="bN" title="دفترچه">📓</button>
 </div></div>
 
 <div class="wrap">
@@ -133,16 +165,20 @@ textarea{width:100%;min-height:200px;background:var(--panel2);color:var(--ink);b
     <p>خانه‌ای که دریا از دنیا جداش کرده. یه جسد، پنج مظنون و یه ساعت مچی که دروغ می‌گه. با گوش دادن به شهادت‌ها حقیقت رو پیدا کن.</p>
     <div class="prog" id="prog"></div>
     <div class="prog-l"><span id="pl1"></span><span id="pl2"></span></div>
+    <button class="lnk" id="bHelp">❓ راهنمای سریع</button>
+    <svg class="wave" viewBox="0 0 480 30" preserveAspectRatio="none" aria-hidden="true"><path fill="#f5b94c" fill-opacity=".14" d="M0 15Q30 3 60 15T120 15T180 15T240 15T300 15T360 15T420 15T480 15T540 15T600 15V30H0Z"/></svg>
   </section>
   <main id="v"></main>
 </div>
 
-<nav class="dock"><div><button id="bTl"><i>⏱</i>زمان</button><button id="bS"><i>🕵️</i>مظنون‌ها</button><button id="bW"><i>📖</i>لغت</button><button id="bM"><i>⭐</i>کلمه‌هام</button><button id="bN"><i>📓</i>دفترچه</button></div></nav>
-<div id="bk"></div><div id="sh"></div><div id="tip"><b id="tw"></b><span id="tm"></span><button id="tsv" aria-label="ذخیره">☆</button><button id="ts" aria-label="تلفظ">🔊</button></div>
+<div id="bk"></div><div id="sh"></div><div id="tip"><b id="tw"></b><span id="tm"></span><button id="ts" aria-label="تلفظ">🔊</button></div>
 
 <script>
 const $=i=>document.getElementById(i);
 const el=(p,t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;p.appendChild(e);return e};
+const P={back:'<path d="M5 12h14M13 6l6 6-6 6"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',bellOff:'<path d="M6 16v-5a6 6 0 0 1 9-5.2M18 11v5l1.5 2H8"/><path d="M10 21h4M4 4l16 16"/>',gauge:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',note:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',search:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',briefcase:'<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',bolt:'<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',plus:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',speaker:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>',eyeOff:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/>',file:'<path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/>',lang:'<path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M12 6c-.5 3-3 6-7 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/>',unlock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',phones:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/>'};
+const M={"🔎":"search","🧹":"user","💼":"briefcase","🧑":"user","🎙️":"mic","⚡":"bolt","👩":"user","🩺":"plus"};
+const I=n=>'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.user)+'</svg>';
 const G={causeway:"راه باریک وسط دریا که با مد زیر آب میره",tide:"جزر و مد",strap:"بند ساعت",buckle:"سگک",crease:"خط تاخوردگی",dictate:"متنی را گفتن تا ضبط یا نوشته شود",recorder:"دستگاه ضبط",generator:"ژنراتور برق",slumped:"ولو و خمیده",tray:"سینی",strikes:"(ساعت) زنگ می‌زند",mantelpiece:"طاقچهٔ بالای شومینه",motionless:"بی‌حرکت",fastened:"بسته‌شده"};
 /* e: [نام, pitch, متن, آیکون, رنگ, برچسب] */
 const S=[
@@ -163,61 +199,65 @@ q:"آخرین ساعتی که با اطمینان زنده بوده؟",o:["۲۱:
 ["خانم فینچ",1.3,"At ten o'clock I knocked with my candle in my hand. The door was locked, and nobody answered.","🧹","#c084fc","شهادت"]],
 q:"حرف کدوم نفر نمی‌تونه درست باشه؟",o:["کلارا","دکتر مارش","تام","خانم فینچ","جولیان"],a:0,why:"از ۲۱:۳۰ تا ۲۲:۱۵ برق نبوده، پس ۲۱:۴۵ چراغ برقی روشن نمی‌شده."}];
 const END=["کلارا (اعتراف تازه)",1.4,"Very well. I went to the library at a quarter to ten. The door was not locked. By my candle I saw Edmund slumped in his chair, motionless and silent. I thought he had fallen asleep, and I was glad, so I crept away.","👩","#f472b6","اعتراف"];
-const TL=[["۲۰:۰۰","راه باریک زیر آب می‌ره؛ خانه از دنیا جدا می‌شه",0],["۲۱:۰۰","ادموند همیشه ساعتش رو درمیاره (زنگ ۹ بار)",0],["۲۱:۱۵","چای می‌رسه؛ آخرین زندگی تأییدشده",1],["۲۱:۳۰","برق قطع می‌شه",2],["۲۱:۴۵","کلارا می‌گه زیر چراغ برقی می‌خونده (غیرممکن)",2,"x"],["۲۲:۱۵","برق وصل می‌شه",2],["۲۲:۵۰","ساعت شکستهٔ مچی ایستاده (مشکوک)",0,"x"],["۲۳:۳۰","جسد پیدا می‌شه",0]];
-let step=0,miss=0,bonus=0,slow=false,open=new Set(),peek=new Set(),W=[],SU={};
-try{const s=JSON.parse(localStorage.getItem("myst1"));step=s[0];miss=s[1];bonus=s[2]||0}catch(e){}
-try{peek=new Set(JSON.parse(localStorage.getItem("myst1p")))}catch(e){}
-try{W=JSON.parse(localStorage.getItem("myst1w"))||[]}catch(e){}
-try{SU=JSON.parse(localStorage.getItem("myst1s"))||{}}catch(e){}
-const ls=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};const savePeek=()=>ls("myst1p",[...peek]),saveW=()=>ls("myst1w",W);
-const save=()=>{try{localStorage.setItem("myst1",JSON.stringify([step,miss,bonus]))}catch(e){}};
+const FA={"0-0":"ادموند کرین ساعت یازده و نیم در کتابخانه‌اش مرده پیدا شد. از ساعت هشت مد راه باریک را زیر آب برده بود، پس هیچ‌کس نمی‌توانست به خانه برسد یا از آن برود. ساعت مچی‌اش که شیشه‌اش شکسته بود، روی ده و پنجاه ایستاده بود. بندش دو سوراخ شل‌تر از خط تاخوردگی عمیق چرم بسته شده بود.",
+"0-1":"هر شب سر ساعت نُه، آقای کرین آن ساعت را باز می‌کند و روی میز می‌گذارد. می‌گوید با هیچ‌چیزی دور مچش نمی‌تواند فکر کند. امشب هم فرقی نداشت؛ دیدم که این کار را کرد.",
+"1-0":"ساعت نُه و ربع خانم فینچ را دیدم که سینی چای را می‌آورد و صدای تشکر ادموند را شنیدم.",
+"1-1":"ده دقیقه به ده از کنار کتابخانه رد شدم. داخل نرفتم، ولی شنیدم پدر دارد دیکته می‌کند. می‌گفت: بند چهار، خانه نباید فروخته شود.",
+"1-2":"بند چهار. خانه نباید فروخته شود. (پشت صدا، ساعت سالن نُه بار زنگ می‌زند.)",
+"2-0":"برق شهر و چراغ‌ها ساعت نُه و نیم قطع شدند. برق ساعت ده و ربع وصل شد.",
+"2-1":"ربع به ده در اتاق صبحانه بودم. زیر چراغ برقی سقف می‌خواندم تا فصل تمام شد و یک بار هم از جایم تکان نخوردم.",
+"2-2":"از ساعت نُه و نیم تا برگشتن چراغ‌ها، با یک شمع در اتاقم نشسته بودم.",
+"2-3":"وقتی همه‌جا تاریک شد، چراغ‌قوه برداشتم و سه‌ربع ساعت در زیرزمین با آن ژنراتور کلنجار رفتم.",
+"2-4":"ساعت ده در زدم و شمع در دستم بود. در قفل بود و کسی جواب نداد.",
+"end":"بسیار خوب. ربع به ده به کتابخانه رفتم. در قفل نبود. با نور شمع ادموند را دیدم که روی صندلی‌اش افتاده بود، بی‌حرکت و ساکت. فکر کردم خوابش برده و خوشحال شدم، پس یواشکی رفتم."};
+const TL=[["۲۰:۰۰","راه باریک زیر آب می‌ره؛ خانه از دنیا جدا می‌شه",0],["۲۱:۰۰","ادموند همیشه ساعتش رو درمیاره",0],["۲۱:۰۰","نوار ضبط‌صوت: ساعت سالن ۹ بار زنگ می‌زنه، یعنی نوار همون موقع ضبط شده",1],["۲۱:۱۵","چای می‌رسه؛ آخرین زندگی تأییدشده",1],["۲۱:۳۰","برق قطع می‌شه",2],["۲۱:۴۵","کلارا می‌گه زیر چراغ برقی می‌خونده (غیرممکن)",2,"x"],["۲۲:۱۵","برق وصل می‌شه",2],["۲۲:۵۰","ساعت شکستهٔ مچی ایستاده (مشکوک)",0,"x"],["۲۳:۳۰","جسد پیدا می‌شه",0]];
+let step=0,miss=0,slow=false,open=new Set();
+try{const s=JSON.parse(localStorage.getItem("myst1"));step=s[0];miss=s[1]}catch(e){}
+const save=()=>{try{localStorage.setItem("myst1",JSON.stringify([step,miss]))}catch(e){}};
 /* speech */
 let curBtn=null;
-function say(t,p,btn){speechSynthesis.cancel();if(curBtn)curBtn.classList.remove("on");
- const u=new SpeechSynthesisUtterance(t.replace(/[()]/g,""));u.lang="en-GB";u.pitch=p||1;u.rate=slow?.7:.95;
- if(btn){curBtn=btn;btn.classList.add("on");u.onend=u.onerror=()=>btn.classList.remove("on")}
+let hlT,cur;
+function clr(){clearTimeout(hlT);document.querySelectorAll(".en span.hl").forEach(s=>s.classList.remove("hl"))}
+function say(t,p,btn,sp){speechSynthesis.cancel();clr();if(curBtn)curBtn.classList.remove("on");
+ const u=cur=new SpeechSynthesisUtterance(t.replace(/[()]/g,""));u.lang="en-GB";u.pitch=p||1;u.rate=slow?.7:.95;
+ let got=0;const mark=k=>{clr();sp[k].s.classList.add("hl")};
+ if(sp){u.onboundary=e=>{if(e.name&&e.name!=="word")return;got=1;let k=0;while(k+1<sp.length&&sp[k+1].a<=e.charIndex)k++;mark(k)};
+  setTimeout(()=>{if(got||cur!==u)return;const per=68/u.rate;let k=0;const go=()=>{if(got||cur!==u||k>=sp.length)return;mark(k);hlT=setTimeout(go,(sp[k++].len+1)*per)};go()},700)}
+ if(btn){curBtn=btn;btn.classList.add("on")}
+ u.onend=u.onerror=()=>{if(cur!==u)return;clr();if(btn)btn.classList.remove("on")};
  speechSynthesis.speak(u)}
 /* toast */
-function sfx(ok){try{const a=sfx.a||(sfx.a=new(window.AudioContext||window.webkitAudioContext)());(ok?[[660,0],[880,.12],[1175,.24]]:[[190,0],[140,.15]]).forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type=ok?"sine":"sawtooth";o.frequency.value=f;g.gain.setValueAtTime(.12,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.2);o.connect(g);g.connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+.22)});navigator.vibrate&&navigator.vibrate(ok?[30,40,30]:[120])}catch(e){}}
-const shuf=a=>[...a].sort(()=>Math.random()-.5);
-let tt;const hideT=()=>{clearTimeout(tt);tt=setTimeout(()=>$("tip").classList.remove("on"),6000)};
-function tip(w,m,ns){$("tw").textContent=w;$("tm").textContent=m;$("tip").classList.add("on");$("ts").onclick=()=>say(w);
- const sv=$("tsv");sv.style.display=ns?"none":"";sv.textContent=W.some(x=>x[0]===w)?"★":"☆";
- sv.onclick=()=>{if(m==="..."||m==="ترجمه وصل نشد")return;const i=W.findIndex(x=>x[0]===w);i>=0?W.splice(i,1):W.push([w,m]);saveW();sv.textContent=i>=0?"☆":"★";hideT()};hideT()}
+let tt;function tip(w,m){$("tw").textContent=w;$("tm").textContent=m;$("tip").classList.add("on");$("ts").onclick=()=>say(w);clearTimeout(tt);tt=setTimeout(()=>$("tip").classList.remove("on"),6000)}
 function word(w){const k=w.toLowerCase().replace(/[^a-z']/g,"");if(!k)return;if(G[k])return tip(k,G[k]);tip(k,"...");
  fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q="+k).then(r=>r.json()).then(d=>tip(k,d[0][0][0])).catch(()=>tip(k,"ترجمه وصل نشد"))}
 /* sheet */
 function sheet(title,fn){const s=$("sh");s.innerHTML="";el(s,"div","","gr");el(s,"h3",title);fn(s);s.scrollTop=0;s.classList.add("on");$("bk").classList.add("on")}
 function closeSheet(){$("sh").classList.remove("on");$("bk").classList.remove("on")}$("bk").onclick=closeSheet;
-$("bW").onclick=()=>sheet("📖 واژه‌نامهٔ پرونده",s=>Object.entries(G).forEach(([k,m])=>{const r=el(s,"div","","gw");el(r,"b",k);el(r,"span",m).style.flex=1;el(r,"button","🔊").onclick=()=>say(k)}));
-$("bTl").onclick=()=>sheet("⏱ خط زمانی شب جنایت",s=>{const t=el(s,"div","","tl");TL.filter(x=>x[2]<=Math.min(step,S.length-1)).forEach(x=>{const d=el(t,"div","","te"+(x[3]?" x":""));el(d,"b",x[0]);el(d,"span",x[1])});el(s,"div","هر چی مدرک جدید پیدا کنی، اینجا کامل‌تر می‌شه. موارد قرمز مشکوک‌ان.").style.cssText="color:var(--mute);font-size:12px;margin-top:6px"});
-$("bN").onclick=()=>sheet("📓 دفترچهٔ کارآگاه",s=>{const t=el(s,"textarea");t.placeholder="یادداشت‌هات...";try{t.value=localStorage.getItem("myst1n")||""}catch(e){}t.oninput=()=>{try{localStorage.setItem("myst1n",t.value)}catch(e){}}});
-$("bSlow").onclick=()=>{slow=!slow;$("bSlow").classList.toggle("on",slow);tip(slow?"slow":"normal",slow?"پخش آهسته روشنه":"پخش با سرعت عادی",1)};
-const SUS=[["clara","کلارا","👩","همسر","#f472b6",[[2,"می‌گه ۲۱:۴۵ زیر چراغ برقی می‌خونده"]]],["marsh","دکتر مارش","🩺","پزشک خانواده","#2dd4bf",[[2,"می‌گه از ۲۱:۳۰ با یه شمع تو اتاقش بوده"]]],["tom","تام رید","💼","شریک","#60a5fa",[[1,"چای ۲۱:۱۵ رو دیده"],[2,"می‌گه ۴۵ دقیقه تو زیرزمین با ژنراتور کلنجار می‌رفته"]]],["finch","خانم فینچ","🧹","خدمتکار","#c084fc",[[0,"می‌گه ادموند هر شب ساعت ۹ ساعتش رو درمیاره"],[2,"می‌گه ساعت ۲۲ در قفل بوده"]]],["julian","جولیان","🧑","پسر مقتول","#34d399",[[1,"می‌گه ۲۱:۵۰ صدای پدرش رو شنیده (شبیه نوار!)"]]]];
-const KS=["❓ نامعلوم","✅ بی‌گناه","⚠️ مشکوک","🤥 دروغ‌گو"];
-$("bS").onclick=()=>sheet("🕵️ تخته مظنون‌ها",s=>{el(s,"div","با هر مدرک جدید، حرف‌های هر نفر اینجا اضافه می‌شه. نظر خودت رو علامت بزن.","ch");
- SUS.forEach(([id,n,ic,r,col,cl])=>{const c=el(s,"div","","sp");c.style.setProperty("--c",col);const h=el(c,"div","","h");el(h,"div",ic,"av").style.background=col+"33";const t=el(h,"div");el(t,"b",n);el(t,"small",r);
-  const u=el(c,"ul");cl.filter(x=>x[0]<=Math.min(step,S.length-1)).forEach(x=>el(u,"li",x[1]));
-  const ch=el(c,"div","","chips");KS.forEach((k,j)=>{const b=el(ch,"button",k,"k"+j+((SU[id]||0)===j?" on":""));b.onclick=()=>{SU[id]=j;ls("myst1s",SU);ch.querySelectorAll("button").forEach((x,q)=>x.classList.toggle("on",q===j))}})})});
-$("bM").onclick=()=>sheet("⭐ کلمه‌های من",s=>{
- if(!W.length)el(s,"div","هنوز کلمه‌ای ذخیره نکردی. تو متن روی یه کلمه بزن و ☆ رو بزن.","ch");
- W.forEach(([w,m],i)=>{const r=el(s,"div","","gw");el(r,"b",w);el(r,"span",m).style.flex=1;el(r,"button","🔊").onclick=()=>say(w);el(r,"button","🗑").onclick=()=>{W.splice(i,1);saveW();$("bM").onclick()}});
- if(W.length>=3)el(s,"button","🧠 شروع مرور","btn").style.cssText="width:100%;margin-top:14px";
- const qb=s.querySelector(".btn");if(qb)qb.onclick=()=>quiz(s)});
-function quiz(s){const items=shuf(W).slice(0,8);let i=0,sc=0;
- (function rd(){s.innerHTML="";el(s,"div","","gr");el(s,"h3","🧠 مرور کلمه‌ها");
-  if(i>=items.length){el(s,"div","🏁","qw");el(s,"div","امتیاز: "+sc+" از "+items.length,"qc");el(s,"button","برگشت","btn g").onclick=()=>$("bM").onclick();return}
-  const[w,m]=items[i];el(s,"div",w,"qw");el(s,"div",(i+1)+" / "+items.length,"qc");el(s,"button","🔊 تلفظ","btn g").onclick=()=>say(w);setTimeout(()=>say(w),200);
-  const others=shuf(W.filter(x=>x[1]!==m)).slice(0,2).map(x=>x[1]);
-  shuf([m,...others]).forEach(o=>{const b=el(s,"button","","op");el(b,"span",o);b.onclick=()=>{const ok=o===m;sfx(ok);if(ok)sc++;b.classList.add(ok?"yes":"no");s.querySelectorAll(".op").forEach(x=>x.disabled=true);setTimeout(()=>{i++;rd()},750)}})})()}
+$("bW").onclick=()=>sheet("واژه‌نامهٔ پرونده",s=>Object.entries(G).forEach(([k,m])=>{const r=el(s,"div","","gw");el(r,"b",k);el(r,"span",m).style.flex=1;const sk=el(r,"button");sk.innerHTML=I("speaker");sk.onclick=()=>say(k)}));
+$("bTl").onclick=()=>sheet("خط زمانی شب جنایت",s=>{const t=el(s,"div","","tl");TL.filter(x=>x[2]<step).forEach(x=>{const d=el(t,"div","","te"+(x[3]?" x":""));el(d,"b",x[0]);el(d,"span",x[1])});if(step===0)el(s,"div","هنوز مرحله‌ای حل نشده. با حل هر مرحله، مدرک‌های همون مرحله اینجا ثبت می‌شن.").style.cssText="color:var(--mute);font-size:13px;margin:6px 0";el(s,"div","هر چی مدرک جدید پیدا کنی، اینجا کامل‌تر می‌شه. موارد قرمز مشکوک‌ان.").style.cssText="color:var(--mute);font-size:12px;margin-top:6px"});
+$("bN").onclick=()=>sheet("دفترچهٔ کارآگاه",s=>{const t=el(s,"textarea");t.placeholder="یادداشت‌هات...";try{t.value=localStorage.getItem("myst1n")||""}catch(e){}t.oninput=()=>{try{localStorage.setItem("myst1n",t.value)}catch(e){}}});
+$("bSlow").onclick=()=>{slow=!slow;$("bSlow").classList.toggle("on",slow);tip(slow?"slow":"normal",slow?"پخش آهسته روشنه":"پخش با سرعت عادی")};
+/* sound effects */
+let snd=true;try{snd=localStorage.getItem("myst1s")!=="0"}catch(e){}
+let AC;function fx(k){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+ ({ok:[[660,0,.12],[880,.1,.2]],no:[[170,0,.25]],new:[[110,0,.2],[330,.18,.12],[495,.28,.22]]})[k].forEach(([f,t,d])=>{const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+t;o.type=k==="no"?"sawtooth":"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.12,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d+.03)})}catch(e){}}
+const sb=()=>{$("bSnd").innerHTML=I(snd?"bell":"bellOff");$("bSnd").classList.toggle("gold",snd)};sb();
+[["bSlow","gauge"],["bTl","clock"],["bW","book"],["bN","note"],["ts","speaker"]].forEach(([i,n])=>$(i).innerHTML=I(n));
+document.querySelector(".top a").innerHTML=I("back");document.querySelector(".top h1").innerHTML=I("search")+"<span>پروندهٔ جزر و مد</span>";
+$("bHelp").innerHTML=I("help")+" راهنمای سریع";
+$("bSnd").onclick=()=>{snd=!snd;try{localStorage.setItem("myst1s",snd?"1":"0")}catch(e){}sb();fx("ok");tip(snd?"effects on":"effects off",snd?"افکت‌ها روشنه":"افکت‌ها خاموشه. تلفظ‌ها سر جاشونه")};
+/* first-run guide */
+function guide(){sheet("راهنمای سریع",s=>{[["phones","گوش بده","روی دکمهٔ پخش هر کارت بزن. اول بدون متن گوش بده، چون هدف تمرین گوشه."],["file","بخون و بفهم","دکمهٔ «متن» رو بزن. موقع پخش، کلمه‌ای که خونده می‌شه رنگ می‌گیره. روی هر کلمه بزنی معنیش میاد و «ترجمهٔ جمله» کل جمله رو فارسی می‌ده."],["search","حلش کن","به سؤال آخر هر مرحله جواب بده تا مدرک بعدی باز بشه. دکمه‌های بالا: افکت‌ها، پخش آهسته، خط زمانی، لغت‌ها و دفترچه."]].forEach(([i,t,d])=>{const r=el(s,"div","","gd");el(r,"div","","gi").innerHTML=I(i);const w=el(r,"div");el(w,"b",t);el(w,"div",d)});const b=el(s,"button","فهمیدم، شروع کنیم","btn");b.style.cssText="width:100%;margin-top:14px";b.onclick=closeSheet});try{localStorage.setItem("myst1g","1")}catch(e){}}
+$("bHelp").onclick=guide;
 /* card */
-function card(p,[n,pitch,t,ic,col,tag],key){const c=el(p,"div","","ev");c.style.setProperty("--c",col);
- const h=el(c,"div","","hd");el(h,"div",ic,"av");const w=el(h,"div");el(w,"div",n,"nm");el(w,"div",tag,"tg");
+function card(p,[n,pitch,t,ic,col,tag],key){const c=el(p,"div","","ev");c.style.setProperty("--c",col);c.style.setProperty("--i",key.split("-")[1]||0);
+ const h=el(c,"div","","hd");el(h,"div","","av").innerHTML=I(M[ic]);const w=el(h,"div");el(w,"div",n,"nm");el(w,"div",tag,"tg");
  const a=el(c,"div","","ac");const pl=el(a,"button","","pl");const pb=el(pl,"span","▶","pb");const wv=el(pl,"span","","wv");for(let i=0;i<14;i++){const b=el(wv,"i");b.style.animationDelay=(i*.07)+"s";b.style.height=(25+Math.abs(Math.sin(i*1.7))*55)+"%"}
  const x=el(c,"div","","en");x.hidden=!open.has(key);
- el(x,"span","بزن روی هر کلمه تا معنیش رو ببینی","hint");t.split(" ").forEach(w=>{const s=el(x,"span",w+" ");s.onclick=()=>{word(w)}});
- pl.onclick=()=>say(t,pitch,pl);
- const b=el(a,"button",x.hidden?"📄 متن":"🙈 متن","tx");b.onclick=()=>{x.hidden=!x.hidden;x.hidden?open.delete(key):(open.add(key),peek.add(+key.split("-")[0]),savePeek());b.textContent=x.hidden?"📄 متن":"🙈 متن"}}
+ el(x,"span","بزن روی هر کلمه تا معنیش رو ببینی","hint");const sp=[];let off=0;t.split(" ").forEach(w=>{const s=el(x,"span",w+" ");s.onclick=()=>{word(w)};const L=w.replace(/[()]/g,"").length;sp.push({s,a:off,len:L});off+=L+1});
+ const f=FA[key];if(f){const fk="f"+key,fb=el(x,"button","","tx fb2"),ft=el(x,"div",f,"fa");const up=()=>{const o=open.has(fk);ft.hidden=!o;fb.innerHTML=I("lang")+(o?" پنهان‌کردن ترجمه":" ترجمهٔ جمله")};up();fb.onclick=()=>{open.has(fk)?open.delete(fk):open.add(fk);up()}}
+ pl.onclick=()=>say(t,pitch,pl,sp);
+ const lab=()=>I(x.hidden?"file":"eyeOff")+(x.hidden?" متن":" پنهان");const b=el(a,"button","","tx");b.innerHTML=lab();b.onclick=()=>{x.hidden=!x.hidden;x.hidden?open.delete(key):open.add(key);b.innerHTML=lab()}}
 /* draw */
 function draw(keep){const v=$("v");v.innerHTML="";
  const last=Math.min(step,S.length-1);
@@ -227,19 +267,23 @@ function draw(keep){const v=$("v");v.innerHTML="";
   Q.e.forEach((e,j)=>card(st,e,i+"-"+j));
   const qz=el(st,"div","","qz");el(qz,"div","تحلیل مرحلهٔ "+(i+1),"lb");el(qz,"div",Q.q,"q");
   if(past){const r=el(qz,"div","","op yes");el(r,"span","✓","k");el(r,"span",Q.o[Q.a]);el(qz,"div","","why").innerHTML="<b>چرا؟</b> ";qz.lastChild.append(Q.why)}
-  else{el(qz,"div","🎧 چالش: بدون باز کردن متن و بدون اشتباه جواب بده تا امتیاز بگیری","ch");const fb=el(qz,"div","","fb");let tried=false;Q.o.forEach((o,j)=>{const b=el(qz,"button","","op");el(b,"span",["الف","ب","ج","د","ه"][j],"k");el(b,"span",o);
-   b.onclick=()=>{if(j===Q.a){sfx(1);if(!peek.has(i)&&!tried)bonus++;b.classList.add("yes");qz.querySelectorAll(".op").forEach(x=>x.disabled=true);setTimeout(()=>{step++;save();draw(true)},650)}
-    else{tried=true;sfx(0);miss++;save();b.classList.remove("no");void b.offsetWidth;b.classList.add("no");fb.textContent="با مدرک‌ها جور درنمیاد. دوباره کارت‌ها رو گوش بده."}}});qz.insertBefore(fb,qz.querySelector(".op"))}}
- if(step>=S.length){const f=el(v,"section","","stage");f.id="stF";const sh=el(f,"div","","sh");el(sh,"div","🔓","n");const tw=el(sh,"div");el(tw,"div","اعتراف","t");el(tw,"div","پرده‌برداری نهایی","s");el(sh,"div","","ln");
+  else{const fb=el(qz,"div","","fb");Q.o.forEach((o,j)=>{const b=el(qz,"button","","op");el(b,"span",["الف","ب","ج","د","ه"][j],"k");el(b,"span",o);
+   b.onclick=()=>{if(j===Q.a){fx("ok");b.classList.add("yes");qz.querySelectorAll(".op").forEach(x=>x.disabled=true);setTimeout(()=>{step++;save();draw(true)},650)}
+    else{fx("no");miss++;save();b.classList.remove("no");void b.offsetWidth;b.classList.add("no");fb.textContent="با مدرک‌ها جور درنمیاد. دوباره کارت‌ها رو گوش بده."}}});qz.insertBefore(fb,qz.querySelector(".op"))}}
+ if(step>=S.length){const f=el(v,"section","","stage");f.id="stF";const sh=el(f,"div","","sh");el(sh,"div","","n").innerHTML=I("unlock");const tw=el(sh,"div");el(tw,"div","اعتراف","t");el(tw,"div","پرده‌برداری نهایی","s");el(sh,"div","","ln");
   card(f,END,"end");const fin=el(f,"div","","fin");const stars=miss===0?3:miss<=2?2:1;
-  el(fin,"div","⭐".repeat(stars)+"☆".repeat(3-stars),"st");el(fin,"h3","پایان فصل ۱");el(fin,"div","تعداد اشتباه: "+miss);el(fin,"div","🎧 مرحله‌های بدون متن و بی‌اشتباه: "+bonus+" از "+S.length);
+  el(fin,"div","★".repeat(stars)+"☆".repeat(3-stars),"st");el(fin,"h3","پایان فصل ۱");el(fin,"div","تعداد اشتباه: "+miss);
   el(fin,"div","فصل ۲: اگه کلارا ۲۱:۴۵ اتاق رو ساکت دیده، صدایی که جولیان پنج دقیقه بعد شنید از کجا اومد؟","nx");
-  el(fin,"button","↺ از اول","btn g").onclick=()=>{step=miss=bonus=0;open.clear();peek.clear();savePeek();save();draw();scrollTo(0,0)}}
+  el(fin,"button","↺ از اول","btn g").onclick=()=>{step=miss=0;open.clear();save();draw();scrollTo(0,0)}}
  const done=step>=S.length;$("stamp").textContent=done?"SOLVED":"CLASSIFIED";$("stamp").classList.toggle("done",done);
  const pr=$("prog");pr.innerHTML="";S.forEach((_,i)=>el(pr,"b","",i<step?"d":i===step?"n":""));
- $("pl1").textContent=done?"پرونده بسته شد":"مرحلهٔ "+(step+1)+" از "+S.length;$("pl2").textContent="اشتباه: "+miss+" · 🎧 "+bonus;
- if(keep)setTimeout(()=>{const t=$(done?"stF":"st"+Math.min(step,S.length-1));t&&t.scrollIntoView({behavior:"smooth",block:"start"})},80)}
+ $("pl1").textContent=done?"پرونده بسته شد":"مرحلهٔ "+(step+1)+" از "+S.length;$("pl2").textContent="اشتباه: "+miss;
+ if(keep){fx("new");const t=$(done?"stF":"st"+Math.min(step,S.length-1));
+  if(t)el(t,"div",done?"CASE SOLVED · پرونده بسته شد":"NEW EVIDENCE · مدرک جدید","nstamp");
+  if(done&&!matchMedia("(prefers-reduced-motion:reduce)").matches)$("stamp").animate([{transform:"scale(2.4) rotate(-18deg)",opacity:0},{transform:"scale(1) rotate(-8deg)",opacity:.8}],{duration:450,easing:"cubic-bezier(.2,.8,.2,1)"});
+  setTimeout(()=>{t&&t.scrollIntoView({behavior:"smooth",block:"start"})},80)}}
 draw();
+try{if(!localStorage.getItem("myst1g"))setTimeout(guide,600)}catch(e){}
 </script>
 </body>
 </html>
