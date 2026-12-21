@@ -66,7 +66,7 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
 .good{color:var(--acc)}.miss{color:var(--bad);text-decoration:underline}
 .bar7{display:flex;align-items:flex-end;gap:6px;height:110px;direction:ltr}.bar7 div{flex:1;text-align:center;font-size:11px;color:var(--mute)}.bar7 i{display:block;background:var(--acc);border-radius:5px 5px 0 0;margin:2px auto 0;width:70%}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end}
-.sh{background:var(--panel);width:100%;max-width:640px;margin:0 auto;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.sh{background:var(--panel);width:100%;max-width:640px;margin:0 auto;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);max-height:88vh;overflow-y:auto}
 .opt{display:block;width:100%;margin-top:8px;padding:12px;text-align:start}
 .opt.good{border-color:var(--acc);color:var(--acc)}
 .opt.bad{border-color:var(--bad);color:var(--bad)}
@@ -148,6 +148,8 @@ button:focus-visible,select:focus-visible,.ln:focus-visible,.song:focus-visible,
   <div id="sCtx" class="t" style="margin:6px 0"></div>
   <div class="row" style="justify-content:flex-start;margin:6px 0"><button class="main" id="sClip">پخش از آهنگ</button><button id="sLine">جمله</button><button id="sEar">زودتر</button><button id="sLate">دیرتر</button><button id="sSpk">تلفظ</button></div>
   <div class="t" style="direction:rtl;margin-bottom:6px">زمان کلمه تقریبیه. اگه جا افتاد یا زیاد رفت، با «زودتر» و «دیرتر» تنظیمش کن.</div>
+  <div class="row" style="justify-content:flex-start;margin:4px 0"><button class="main" id="sEx">نمونه از آهنگ‌های من</button><button id="sPP">سریال‌ها (فیلترشکن)</button><button id="sYG">YouGlish (فیلترشکن)</button></div>
+  <div id="exBox" class="hide"></div>
   <label for="sFa">معنی فارسی (می‌تونی ویرایشش کنی)</label>
   <input type="text" id="sFa">
   <div id="sDef" class="t" style="margin-top:6px;line-height:1.7"></div>
@@ -639,6 +641,48 @@ function labEnd(){
 $("labBtn").onclick=function(){au.pause();show("vLab");tx("readonly",function(s){return s.getAll()}).then(function(a){a.sort(function(x,y){return y.added-x.added});songs=a;labPick()})};
 $("lBack").onclick=function(){la.pause();clearInterval(laT);show("vLib")};
 
+/* ---------- examples of a word from my songs + external links ---------- */
+var ex=new Audio(),exT=null,exUrl=null,exSid=null;
+function stemW(w){w=fixIn(String(w).toLowerCase());return w.length>4?w.replace(/(ing|ed|es|s)$/,""):w}
+function exFind(w){
+  var key=stemW(w),w2=fixIn(w),out=[];
+  songs.forEach(function(sg){
+    var arr=pair(sg.lrc,sg.tr);
+    arr.forEach(function(l,i){
+      if(!l.en)return;
+      if(!tokz(l.en).some(function(t){return t===w2||stemW(t)===key}))return;
+      var e=l.t+10;for(var j=i+1;j<arr.length;j++)if(arr[j].en){e=Math.min(arr[j].t,l.t+14);break}
+      out.push({s:sg,l:l,e:e});
+    });
+  });
+  return out;
+}
+function exPlay(it){
+  clearInterval(exT);
+  if(exSid!==it.s.id){if(exUrl)URL.revokeObjectURL(exUrl);exUrl=URL.createObjectURL(it.s.audio);ex.src=exUrl;exSid=it.s.id}
+  ex.currentTime=Math.max(0,it.l.t-0.1);ex.play().catch(function(){});
+  exT=setInterval(function(){if(ex.currentTime>=it.e||ex.paused){clearInterval(exT);ex.pause()}},25);
+}
+$("sEx").onclick=function(){
+  var w=sw.w,b=$("exBox");b.innerHTML="";b.classList.remove("hide");
+  var list=exFind(w);
+  var h=mk(b,"div",list.length?list.length+" نمونه تو آهنگ‌های تو":"تو آهنگ‌هات نمونهٔ دیگه‌ای پیدا نشد. هر چی آهنگ بیشتر اضافه کنی، اینجا بیشتر میشه.","t");h.style.cssText="direction:rtl;margin:6px 0";
+  var key=stemW(w),w2=fixIn(w);
+  list.slice(0,40).forEach(function(it){
+    var c=mk(b,"div");c.style.cssText="border-top:1px solid var(--line);padding:8px 0";
+    var top=mk(c,"div",null,"row");mk(top,"span",it.s.name,"t").style.cssText="direction:ltr;unicode-bidi:plaintext";
+    mk(top,"button","▶","nb").onclick=function(){exPlay(it)};
+    var ln=mk(c,"div");ln.style.cssText="direction:ltr;text-align:left;line-height:1.7";
+    it.l.en.split(/([A-Za-z0-9\u2019']+)/).forEach(function(x,q){
+      if(q%2){var t=fixIn(norm(x).toLowerCase());var sp=mk(ln,"span",x);if(t===w2||stemW(t)===key){sp.className="good";sp.style.fontWeight="700"}}
+      else if(x)ln.appendChild(document.createTextNode(x));
+    });
+    if(it.l.fa)mk(c,"div",it.l.fa).style.cssText="color:var(--mute);font-size:13px;margin-top:2px";
+  });
+};
+$("sPP").onclick=function(){window.open("https://www.playphrase.me/#/search?q="+encodeURIComponent(fixIn(sw.w)),"_blank")};
+$("sYG").onclick=function(){window.open("https://youglish.com/pronounce/"+encodeURIComponent(fixIn(sw.w))+"/english","_blank")};
+
 /* ---------- stats page ---------- */
 function fmtMin(s){var m=Math.round(s/60);return m>=60?(m/60|0)+" ساعت و "+m%60+" دقیقه":m+" دقیقه"}
 function showStats(){
@@ -726,6 +770,7 @@ function sayW(w){speak(w.replace(/in'$/,"ing"))}
 function getJ(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function syncSave(){var i=findW(sw.w);$("sSave").textContent=i>-1?"حذف از لغت‌هام":"ذخیره در لغت‌های من";$("sSave").className=i>-1?"del":"main"}
 function openWord(raw,ln,sp){
+  $("exBox").classList.add("hide");$("exBox").innerHTML="";ex.pause();clearInterval(exT);
   [].forEach.call(document.querySelectorAll(".w.sel"),function(n){n.classList.remove("sel")});if(sp)sp.classList.add("sel");
   var w=raw.replace(/\u2019/g,"'").toLowerCase(),q=w.replace(/in'$/,"ing"),i=findW(w);
   wasPlaying=!au.paused;resumeT=au.currentTime;au.pause();clearInterval(segT);
@@ -752,6 +797,7 @@ function openWord(raw,ln,sp){
   }).catch(function(){});
 }
 function closeSheet(){
+  ex.pause();clearInterval(exT);
   [].forEach.call(document.querySelectorAll(".w.sel"),function(n){n.classList.remove("sel")});
   var i=findW(sw.w),v=$("sFa").value.trim();
   if(i>-1&&v){W[i].fa=v;saveW()}
