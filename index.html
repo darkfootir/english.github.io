@@ -133,6 +133,10 @@ a.hb{text-decoration:none}
 .gnc{display:inline-block;margin:3px 0 3px 6px;padding:3px 12px;border-radius:999px;border:1px solid var(--line);direction:ltr;font-size:14px}
 #gnLs details{margin:6px 0;border:1px solid var(--line);border-radius:12px;padding:6px 12px}#gnLs summary{cursor:pointer;font-weight:700;color:var(--acc)}
 #gnLs pre{white-space:pre-wrap;font:inherit;direction:rtl;line-height:2;margin:8px 0}.gnh{margin:8px 0 2px;font-size:13px;color:var(--mute);direction:rtl}
+#vBook.lis .bw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#vBook.lis .bsn{cursor:pointer}
+.bsn.cur{background:rgba(94,234,212,.16);border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#bkLis.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -1331,21 +1335,21 @@ function kwAlign(tr,quiet){
 var WSRC="import(\"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1\").then(T=>T.pipeline(\"automatic-speech-recognition\",\"Xenova/whisper-tiny.en\",{progress_callback:p=>{if(p&&p.status===\"progress\"&&p.progress!=null)postMessage({k:\"dl\",p:p.progress})}})).then(p=>{onmessage=async e=>{let o;try{o=await p(e.data.a,{return_timestamps:\"word\"})}catch(x){try{o=await p(e.data.a,{return_timestamps:true})}catch(y){postMessage({k:\"err\"});return}}postMessage({k:\"res\",c:(o.chunks||[]).map(c=>({t:c.text,s:c.timestamp[0]||0}))})};postMessage({k:\"ready\"})}).catch(()=>postMessage({k:\"fail\"}))";
 function kwTrans(){
   var ix=+$("bAs").value||0,a=(BK.rec.audios||[])[ix];if(!a){bkMsg("برای این کتاب صوتی نیست.");return}
-  if(KW.busy)return;KW.busy=true;var key=tKey(),W=[],T=[],w=null;try{keepAwake()}catch(e){}bkMsg("آماده‌سازی صدا...");
+  if(KW.busy)return;KW.busy=true;var key=tKey(),W=[],T=[],w=null,pk=key+"_p",pos0=0;try{var pp=JSON.parse(localStorage.getItem(pk));if(pp&&pp.pos>0&&pp.w&&pp.t){W=pp.w;T=pp.t;pos0=pp.pos}}catch(e){}try{keepAwake()}catch(e){}bkMsg("آماده‌سازی صدا...");
   function done(m){KW.busy=false;try{if(w)w.terminate()}catch(e){}try{if(wl){wl.release();wl=null}}catch(e){}if(m)bkMsg(m)}
   setTimeout(function(){decodeAudio(a).then(function(au){return new Promise(function(res,rej){
     w=new Worker(URL.createObjectURL(new Blob([WSRC],{type:"text/javascript"})));
-    var S=16000,win=30*S,stp=26*S,pos=0,last=false,base=0;bkMsg("دانلود مدل...");
+    var S=16000,win=30*S,stp=26*S,pos=Math.min(pos0,au.length),last=false,base=0;bkMsg("دانلود مدل...");
     function next(){if(pos>=au.length)return res();bkMsg("تشخیص صدا: "+Math.round(pos/au.length*100)+"٪ (اپ آزاده؛ ولی تا تموم نشده نبندش)");
       last=pos+win>=au.length;base=pos/S;var sl=au.slice(pos,pos+win);w.postMessage({a:sl},[sl.buffer])}
     w.onmessage=function(e){var d=e.data;
       if(d.k==="dl")bkMsg("دانلود مدل: "+Math.round(d.p)+"٪");
       else if(d.k==="ready")next();
-      else if(d.k==="res"){d.c.forEach(function(c){var s=base+c.s,x=nrm(c.t);if(x&&(last||s<base+26)){W.push(x);T.push(Math.round(s*100)/100)}});pos=last?au.length:pos+stp;next()}
+      else if(d.k==="res"){d.c.forEach(function(c){var s=base+c.s,x=nrm(c.t);if(x&&(last||s<base+26)){W.push(x);T.push(Math.round(s*100)/100)}});pos=last?au.length:pos+stp;try{localStorage.setItem(pk,JSON.stringify({pos:pos,w:W,t:T}))}catch(e){}next()}
       else rej(new Error("x"))};
     w.onerror=function(){rej(new Error("x"))}})})
-  .then(function(){try{localStorage.setItem(key,JSON.stringify({w:W,t:T}))}catch(e){done("جا برای ذخیره کم بود.");return}done("تشخیص تموم شد.");kwAuto()})
-  .catch(function(){done("تشخیص صدا انجام نشد. نت لازمه یا فایل صوتی زیادی بلنده.")})},60)
+  .then(function(){try{localStorage.setItem(key,JSON.stringify({w:W,t:T}))}catch(e){done("جا برای ذخیره کم بود.");return}try{localStorage.removeItem(pk)}catch(e){}done("تشخیص تموم شد.");kwAuto()})
+  .catch(function(){done("تشخیص صدا قطع شد. دوباره «تشخیص خودکار» رو بزن؛ از همون‌جا ادامه میده. نت لازمه و فایل خیلی بلند ممکنه حافظه کم بیاره.")})},60)
 }
 $("bkAl").onclick=function(){var t=tGet();if(t){BK.m.wt&&delete BK.m.wt[BK.page];kwAlign(t)}else kwTrans()};
 
@@ -1439,6 +1443,74 @@ $("bsSn").onclick=function(){
   trAny(s).then(function(t){el.textContent=s+"\n"+(t||"(ترجمه نشد)")});
 };
 $("bsSp").onclick=function(){if(!BS||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(BS.word);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)};
+
+
+/* ===== همگام‌سازی جمله‌به‌جمله: زدن روی جمله = ادامهٔ صدا از همون جمله ===== */
+kwAlign=function(tr,quiet){
+  var P=KW.els.map(function(e){return nrm(e.textContent)}),W=tr.w,T=tr.t,n=P.length,m=W.length,k,j,i;
+  if(n<4||m<4)return;
+  var idx=tr._ix;if(!idx){idx={};for(j=0;j<m-2;j++){var g=W[j]+" "+W[j+1]+" "+W[j+2];(idx[g]||(idx[g]=[])).push(j)}tr._ix=idx}
+  var pw=(BK.m.wt||{})[BK.page-1],hi=-1;
+  if(pw&&pw.length){var ht=pw[pw.length-1];for(j=0;j<m&&T[j]<ht;j++);hi=j}
+  var vo={};
+  for(k=0;k<n-2;k++){var L=idx[P[k]+" "+P[k+1]+" "+P[k+2]];if(!L||L.length>6)continue;L.forEach(function(p){var d=Math.round((p-k)/8);vo[d]=(vo[d]||0)+1})}
+  var bd=null,bs=0;
+  Object.keys(vo).forEach(function(d){d=+d;var s=(vo[d-1]||0)+vo[d]+(vo[d+1]||0);if(hi>=0&&Math.abs(d*8-hi)<80)s+=3;if(s>bs){bs=s;bd=d}});
+  if(bd==null||bs<3){if(!quiet)bkMsg("این صفحه تو صوت پیدا نشد (شاید فهرسته یا صوتش جداست، یا فایل صوتی دیگه‌ایه).");return}
+  var j0=Math.max(0,bd*8-30),j1=Math.min(m,bd*8+Math.round(n*1.5)+60),w=j1-j0;
+  if(w<4)return;
+  var C=w+1,H=new Int16Array((n+1)*C),R=new Int8Array((n+1)*C);
+  for(i=1;i<=n;i++){H[i*C]=-i;R[i*C]=1}
+  for(i=1;i<=n;i++)for(j=1;j<=w;j++){
+    var a=P[i-1],b=W[j0+j-1],sc=a===b?3:(a.length>3&&b.length>3&&a.slice(0,4)===b.slice(0,4)?1:-2);
+    var v=H[(i-1)*C+j-1]+sc,u=H[(i-1)*C+j]-1,l=H[i*C+j-1]-1,r=0;
+    if(u>v){v=u;r=1}if(l>v){v=l;r=2}
+    H[i*C+j]=v;R[i*C+j]=r}
+  var bj=0,bv=-32768;for(j=0;j<=w;j++)if(H[n*C+j]>bv){bv=H[n*C+j];bj=j}
+  var tm=new Array(n).fill(null),hit=0;i=n;j=bj;
+  while(i>0&&j>0){var r2=R[i*C+j];
+    if(r2===0){var a2=P[i-1],b2=W[j0+j-1];if(a2===b2||(a2.length>3&&b2.length>3&&a2.slice(0,4)===b2.slice(0,4))){tm[i-1]=T[j0+j-1];hit++}i--;j--}
+    else if(r2===1)i--;else j--}
+  if(hit<n*.35){if(!quiet)bkMsg("هم‌ترازی دقیق نشد. تشخیص صدا ضعیفه.");return}
+  var lk=-1;
+  for(k=0;k<n;k++){if(tm[k]==null)continue;
+    if(lk>=0&&tm[k]<tm[lk]){tm[k]=null;continue}
+    if(lk<k-1){var a3=lk<0?tm[k]:tm[lk];for(var z=lk+1;z<k;z++)tm[z]=a3+(tm[k]-a3)*(z-lk)/(k-lk)}
+    lk=k}
+  if(lk<0)return;
+  for(k=lk+1;k<n;k++)tm[k]=tm[lk]+.35*(k-lk);
+  (BK.m.wt||(BK.m.wt={}))[BK.page]=tm.map(function(x){return Math.round(x*100)/100});
+  var sy=kwSync();sy[BK.page]=[tm[0],tm[n-1]+.9];bmSet();KW.last=-1;if(!quiet)bkMsg("زمان جمله‌ها تنظیم شد.");
+};
+
+var LISON=localStorage.getItem("bkLis")!=="0",lpT=null,lpX=0,lpY=0,lpF=false;
+(function(){var b=document.createElement("button");b.id="bkLis";
+  b.onclick=function(){LISON=!LISON;localStorage.setItem("bkLis",LISON?"1":"0");lisUi();bkMsg(LISON?"روی هر جمله بزنی صدا از همون جمله ادامه می‌ده. برای معنی کلمه، انگشتت رو روش نگه دار.":"")};
+  $("bkTr").parentNode.insertBefore(b,$("bkGear"));
+  var sn=$("bsSn");if(sn){var pb=document.createElement("button");pb.id="bsPl";pb.textContent="▶ از این جمله بخون";sn.parentNode.insertBefore(pb,sn)}})();
+function lisUi(){var b=$("bkLis");b.textContent="🎧 گوش‌دادن: "+(LISON?"روشن":"خاموش");b.classList.toggle("on",LISON);$("vBook").classList.toggle("lis",LISON)}lisUi();
+function sentIdx(si){for(var i=0;i<KW.els.length;i++)if(+KW.els[i].dataset.s===si)return i;return -1}
+function sentTime(si){var i=sentIdx(si);if(i<0)return null;var wt=(BK.m.wt||{})[BK.page];if(wt&&wt.length===KW.els.length)return wt[i];var r=kwRange();if(!r)return null;return r[0]+(i?KW.cum[i-1]:0)/KW.tot*(r[1]-r[0])}
+function playSent(si){
+  var au=$("bAu");if(!au.getAttribute("src")){bkMsg("برای این کتاب فایل صوتی نیست. پایین «افزودن / تعویض فایل صوتی» رو بزن.");return}
+  var t=sentTime(si);
+  if(t==null){var tr=tGet();if(tr){kwAlign(tr);t=sentTime(si)}}
+  if(t==null){bkMsg("زمان این صفحه مشخص نیست. تو ⚙ تنظیمات «🤖 تشخیص خودکار» رو بزن (یک بار برای هر فایل صوتی)، یا موقع پخش «شروع صفحه» و «پایان صفحه» رو بزن.");return}
+  if(!KW.on)$("bkKw").onclick();
+  KW.last=-1;kwClear();au.currentTime=Math.max(0,t-0.1);au.play()}
+$("bsPl").onclick=function(){if(!BS)return;var si=BS.si;bsClose();playSent(si)};
+$("bkPage").addEventListener("pointerdown",function(e){clearTimeout(lpT);lpF=false;var w=e.target.closest&&e.target.closest(".bw");if(!LISON||!w||(BK&&BK.hlOn))return;lpX=e.clientX;lpY=e.clientY;lpT=setTimeout(function(){lpF=true;bkTap(w)},450)});
+$("bkPage").addEventListener("pointermove",function(e){if(Math.abs(e.clientX-lpX)+Math.abs(e.clientY-lpY)>12)clearTimeout(lpT)});
+["pointerup","pointercancel"].forEach(function(ev){$("bkPage").addEventListener(ev,function(){clearTimeout(lpT)})});
+$("bkPage").addEventListener("contextmenu",function(e){if(LISON)e.preventDefault()});
+$("vBook").addEventListener("click",function(e){
+  if(lpF){lpF=false;e.stopImmediatePropagation();e.preventDefault();return}
+  if(!LISON||!BK||BK.hlOn||BK.img)return;
+  var el=e.target.closest&&e.target.closest(".bw,.bsn");if(!el||!$("bkPage").contains(el))return;
+  var w=el.classList.contains("bw")?el:el.querySelector(".bw");if(!w)return;
+  e.stopImmediatePropagation();e.preventDefault();playSent(+w.dataset.s)},true);
+setInterval(function(){var el=KW.last>=0?KW.els[KW.last]:null,sn=el&&el.closest?el.closest(".bsn"):null,c=document.querySelector("#bkPage .bsn.cur");
+  if(c&&c!==sn)c.classList.remove("cur");if(sn&&!sn.classList.contains("cur"))sn.classList.add("cur")},150);
 
 /* ---------- stats page ---------- */
 function fmtMin(s){var m=Math.round(s/60);return m>=60?(m/60|0)+" ساعت و "+m%60+" دقیقه":m+" دقیقه"}
