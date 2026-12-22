@@ -253,7 +253,8 @@ a.hb{text-decoration:none}
   </div>
 </section>
 <section id="vBook" class="hide">
-  <div class="row" style="margin-top:14px"><button id="bkBack">بازگشت</button><b id="bkT" style="direction:ltr;unicode-bidi:plaintext;font-size:15px"></b></div>
+  <div class="row" style="margin-top:14px"><button id="bkBack">بازگشت</button></div>
+  <div id="bkT" style="direction:ltr;unicode-bidi:plaintext;text-align:center;font-weight:700;margin:8px 0"></div>
   <div class="row" style="justify-content:flex-start;margin:10px 0;flex-wrap:wrap">
     <button id="bkTr">ترجمه: خاموش</button><button id="bkHl">ماژیک: خاموش</button><button id="bkIm">نمایش: متن</button><button id="bkWd">کلمه‌ها</button><button id="bkMn">دستی</button>
   </div>
@@ -262,7 +263,7 @@ a.hb{text-decoration:none}
   <div id="bkManP" class="card hide"><div class="t" style="direction:rtl;line-height:1.9;margin-bottom:6px">لغت‌های این صفحه، هر کدوم «کلمه = توضیح». توی صفحه خودکار زرد میشن و با زدن روشون توضیح بالا میاد.</div><textarea id="bkMan" dir="ltr" style="height:150px"></textarea><div class="row" style="margin-top:8px;justify-content:flex-start"><button class="main" id="bkMs">ذخیره</button></div></div>
   <div id="bkWordsP" class="card hide"></div>
   <div id="bkPage" class="bpage"></div>
-  <div id="bkAud" class="hide" style="position:sticky;bottom:0;background:var(--panel);padding:8px;border-top:1px solid var(--line);margin-top:12px"><select id="bAs" class="hide" style="width:100%;margin-bottom:6px"></select><audio id="bAu" controls style="width:100%"></audio></div>
+  <div id="bkAud" style="position:sticky;bottom:0;background:var(--panel);padding:8px;border-top:1px solid var(--line);margin-top:12px"><select id="bAs" class="hide" style="width:100%;margin-bottom:6px"></select><audio id="bAu" controls style="width:100%"></audio><div class="row" style="justify-content:flex-start;margin-top:6px"><button id="bAdd">افزودن / تعویض فایل صوتی</button><input type="file" id="bAf" class="hide" multiple></div></div>
 </section>
 
 <div id="bkS" class="hide"><div class="sh">
@@ -1132,12 +1133,25 @@ function openBook(b){
   ["bkTr","bkHl","bkIm"].forEach(function(i){});$("bkTr").textContent="ترجمه: خاموش";$("bkHl").textContent="ماژیک: خاموش";$("bkIm").textContent="نمایش: متن";
   $("bkManP").classList.add("hide");$("bkWordsP").classList.add("hide");
   show("vBook");
-  var as=b.audios||[];$("bkAud").classList.toggle("hide",!as.length);
-  if(as.length){var sel=$("bAs");sel.innerHTML="";as.forEach(function(a,i){var o=mk(sel,"option",a.name||("فایل "+(i+1)));o.value=i});sel.classList.toggle("hide",as.length<2);sel.onchange=function(){setAud(+sel.value)};setAud(0)}
+  initAud();
   loadPdfjs().then(function(){return b.pdf.arrayBuffer()}).then(function(buf){return PDFJS.getDocument({data:buf}).promise}).then(function(doc){
     BK.pdf=doc;BK.n=doc.numPages;$("bkJ").max=BK.n;bkMsg("");goPage(BK.m.pos||1);
   }).catch(function(){bkMsg("PDF باز نشد. نت لازمه و ممکنه سایت jsDelivr بدون فیلترشکن باز نشه.")});
 }
+function initAud(){
+  var as=BK.rec.audios||[],sel=$("bAs"),au=$("bAu");sel.innerHTML="";$("bAu").classList.toggle("hide",!as.length);
+  as.forEach(function(a,i){var o=mk(sel,"option",a.name||("فایل "+(i+1)));o.value=i});
+  sel.classList.toggle("hide",as.length<2);sel.onchange=function(){setAud(+sel.value)};
+  if(as.length)setAud(0);else au.removeAttribute("src");
+}
+$("bAu").onerror=function(){if(BK&&$("bAu").getAttribute("src"))bkMsg("این فایل صوتی خونده نمیشه (خراب یا ناقصه). دوباره دانلودش کن و با «افزودن / تعویض فایل صوتی» بذار.")};
+$("bAu").onloadedmetadata=function(){bkMsg("")};
+$("bAdd").onclick=function(){$("bAf").value="";$("bAf").click()};
+$("bAf").onchange=function(){
+  var fs=[].slice.call($("bAf").files);if(!fs.length||!BK)return;
+  BK.rec.audios=fs;
+  tx("readwrite",function(st){return st.put(BK.rec)}).then(function(){initAud();bkMsg("فایل صوتی ذخیره شد.")}).catch(function(){bkMsg("ذخیره نشد. شاید حافظه پر باشه.")});
+};
 function setAud(i){var a=$("bAu");if(bkAu)URL.revokeObjectURL(bkAu);bkAu=URL.createObjectURL(BK.rec.audios[i]);a.src=bkAu}
 $("bkBack").onclick=function(){if(!BK)return show("vBooks");$("bAu").pause();if(BK.pdf)try{BK.pdf.destroy()}catch(e){}BK=null;refresh();show("vBooks")};
 function goPage(p){if(!BK||!BK.pdf)return;p=Math.max(1,Math.min(BK.n,p||1));BK.page=p;BK.m.pos=p;bmSet();renderPage();window.scrollTo(0,0)}
