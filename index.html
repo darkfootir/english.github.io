@@ -161,6 +161,20 @@ a.hb{text-decoration:none}
 .mt.ok{visibility:hidden}
 .tb{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}
 .tb i{display:block;height:100%;width:100%;background:var(--acc);transition:width 1s linear}
+.wtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.wtabs button{padding:8px 12px;border-radius:999px}
+.wtabs button.on{border-color:var(--acc);color:var(--acc);background:var(--panel)}
+.kb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.kb button{padding:10px 0;text-align:center}
+.kb .good{border-color:var(--acc);color:var(--acc)}
+.kb .bad{border-color:var(--bad);color:var(--bad)}
+.mgr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mc{min-height:72px;padding:6px;border-radius:12px;word-break:break-word;font-size:15px}
+.mc.up{border-color:var(--acc);color:var(--acc)}
+.mc.ok2{border-color:var(--acc);opacity:.5}
+.rf{position:relative;height:230px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0;background:var(--panel)}
+.rd{position:absolute;transform:translateX(-50%);padding:6px 14px;border-radius:999px;border:1px solid var(--acc);color:var(--acc);background:var(--bg);direction:ltr;white-space:nowrap}
+.rd.tg{box-shadow:0 0 0 2px var(--acc)}
 </style>
 </head>
 <body>
@@ -274,18 +288,31 @@ a.hb{text-decoration:none}
   <div class="row" style="margin-top:14px"><button id="wBack">بازگشت</button><span id="wInfo" class="t"></span></div>
   <h1>لغت‌های من</h1>
   <div id="wHub">
+    <div id="wTabs" class="wtabs"><button data-t="a" class="on">لغت‌ها</button><button data-t="l">یاد بگیر</button><button data-t="g">بازی‌ها</button><button data-t="x">آزمون و گفتار</button></div>
+    <div id="wpA">
     <div id="wStats" class="wst"></div>
     <div class="wbar"><i id="wBar"></i></div>
     <button id="wRev" class="main wbig"></button>
     <div id="wModes" class="row" style="margin-bottom:6px;justify-content:flex-start"><button class="main" data-m="mean">تمرین معنی</button><button class="main" data-m="listen">تمرین شنیدن</button><button class="main" data-m="spell">تمرین نوشتن</button><button id="wWeak">تمرین ضعیف‌ها</button></div>
-    <div class="t" style="direction:rtl;margin:10px 0 4px">بازی و آزمون</div>
-    <div id="wGames" class="row" style="margin-bottom:8px;justify-content:flex-start"><button class="main" data-g="match">جفت‌کن</button><button class="main" data-g="speed">سرعتی ۶۰ ثانیه</button><button class="main" data-g="cloze">جای خالی</button><button class="main" data-g="exam">آزمون</button></div>
-    <div class="t" style="direction:rtl;margin:10px 0 4px">شدوینگ (تمرین گفتار و تلفظ)</div>
-    <div class="row" style="margin-bottom:8px;justify-content:flex-start"><button class="main" id="shW">گفتن کلمه‌ها</button><button class="main" id="shS">گفتن جمله‌ها</button></div>
     <div class="wtool"><input id="wSearch" type="search" dir="auto" placeholder="جستجو (انگلیسی یا فارسی)"><button id="wAdd">+ لغت جدید</button></div>
     <div id="wChips" class="wch"></div>
     <div class="row" style="justify-content:flex-start;margin-bottom:8px"><button id="wSort"></button><button id="wCopy">کپی لیست</button></div>
     <div id="wList"></div>
+    </div>
+    <div id="wpL" class="hide">
+      <div class="card" style="margin-top:6px"><b>درس جدید</b><div id="lInfo" class="t" style="direction:rtl;margin:6px 0"></div><button class="main wbig" id="lGo">شروع درس جدید</button></div>
+      <div class="t" style="direction:rtl;line-height:1.9;margin-top:10px">هر درس ۴ لغت جدید رو قدم‌به‌قدم یادت میده: اول کارت معرفی (صدا از آهنگ، معنی و جمله)، بعد انتخاب معنی، شنیدن، جای خالی و نوشتن. جواب غلط دوباره برمی‌گرده تا درست بزنی. آخرش لغت‌ها وارد «مرور امروز» میشن.</div>
+    </div>
+    <div id="wpG" class="hide">
+      <div id="wGames" class="row" style="margin:10px 0;justify-content:flex-start"><button class="main" data-g="match">جفت‌کن</button><button class="main" data-g="speed">سرعتی ۶۰ ثانیه</button><button class="main" data-g="cloze">جای خالی</button><button class="main" data-g="hang">آدم‌آویزی</button><button class="main" data-g="mem">حافظه (کارت‌ها)</button><button class="main" data-g="rain">بارش کلمه</button><button class="main" data-g="tf">درست یا غلط</button></div>
+      <div class="t" style="direction:rtl;line-height:1.9">بازی‌ها حداقل ۴ لغت با معنی می‌خوان. «جای خالی» فقط برای لغت‌هایی کار می‌کنه که از پخش‌کننده ذخیره شدن.</div>
+    </div>
+    <div id="wpX" class="hide">
+      <div class="t" style="direction:rtl;margin:10px 0 4px">آزمون</div>
+      <div class="row" style="justify-content:flex-start;margin-bottom:8px"><button class="main" data-g="exam">شروع آزمون</button></div>
+      <div class="t" style="direction:rtl;margin:10px 0 4px">شدوینگ (گفتن)</div>
+      <div class="row" style="justify-content:flex-start;margin-bottom:8px"><button class="main" id="shW">گفتن کلمه‌ها</button><button class="main" id="shS">گفتن جمله‌ها</button></div>
+    </div>
   </div>
   <div id="wQuiz" class="card hide"></div>
 </section>
@@ -1696,7 +1723,7 @@ function setDue(x){x.due=Date.now()+[0,1,3,7,14][Math.min(4,x.box||0)]*864e5}
 function wLvl(x){return Math.min(4,x.box||0)}
 function wE(p,t,x,c){var n=document.createElement(t);if(x!=null&&x!=="")n.textContent=x;if(c)n.className=c;p.appendChild(n);return n}
 function showWords(){
-  $("wQuiz").classList.add("hide");$("wHub").classList.remove("hide");$("wInfo").textContent="";
+  learnInfo();$("wQuiz").classList.add("hide");$("wHub").classList.remove("hide");$("wInfo").textContent="";
   var due=W.filter(isDue),done=W.filter(function(x){return wLvl(x)>=3}).length;
   var st=$("wStats");st.innerHTML="";
   [[W.length,"کل لغت‌ها"],[done,"یاد گرفتی"],[due.length,"مرور امروز"]].forEach(function(a){var d=wE(st,"div");wE(d,"b",String(a[0]));wE(d,"small",a[1])});
@@ -1968,12 +1995,8 @@ function gExam(n){
   }
   draw();
 }
-[].forEach.call(document.querySelectorAll("#wGames button"),function(b){b.onclick=function(){
-  var g=b.dataset.g;
-  if(g==="cloze"){gCloze();return}
-  if(gNeed(4,1))return;
-  if(g==="match")gMatch();else if(g==="speed")gSpeed();else gExamSetup();
-}});
+var GM={match:gMatch,speed:gSpeed,cloze:gCloze,hang:gHang,mem:gMem,rain:gRain,tf:gTF,exam:gExamSetup};
+[].forEach.call(document.querySelectorAll("[data-g]"),function(b){b.onclick=function(){var g=b.dataset.g;if(g!=="cloze"&&gNeed(4,1))return;GM[g]()}});
 
 /* ---------- shadowing: listen, then say it; speech recognition checks you ---------- */
 function sNorm(t){return norm(t).toLowerCase().replace(/[^a-z' ]/g," ").replace(/\s+/g," ").trim()}
@@ -2045,6 +2068,205 @@ function gShadow(mode){
 }
 $("shW").onclick=function(){gShadow("w")};
 $("shS").onclick=function(){gShadow("s")};
+
+/* ---------- tabs ---------- */
+function wTab(t){
+  ["a","l","g","x"].forEach(function(k){$("wp"+k.toUpperCase()).classList.toggle("hide",k!==t)});
+  [].forEach.call($("wTabs").children,function(b){b.classList.toggle("on",b.dataset.t===t)});
+  if(t==="l")learnInfo();
+}
+[].forEach.call($("wTabs").children,function(b){b.onclick=function(){wTab(b.dataset.t)}});
+
+/* ---------- learn: guided lesson with 4 new words ---------- */
+function learnInfo(){
+  var el=$("lInfo");if(!el)return;
+  var pool=W.filter(function(x){return x.fa}).length,nw=W.filter(function(x){return x.fa&&!x.lr&&!(x.box>0)}).length;
+  el.textContent=nw?"لغت‌های جدید و یاد نگرفته: "+nw+(pool<3?" (برای شروع حداقل ۳ لغت با معنی لازمه)":""):"لغت جدیدی نداری. از توی پخش‌کننده لغت ذخیره کن یا «+ لغت جدید» رو بزن.";
+  $("lGo").disabled=!nw||pool<3;
+}
+$("lGo").onclick=function(){gLearn()};
+function gLearn(){
+  var pool=W.filter(function(x){return x.fa}),nw=pool.filter(function(x){return !x.lr&&!(x.box>0)});
+  if(!nw.length||pool.length<3){learnInfo();return}
+  var L=shuf(nw.slice()).slice(0,4),c=gHost(),Qs=[],total=0,done=0;
+  function intro(k){
+    c.innerHTML="";
+    if(k>=L.length){
+      ["mean","listen","spell","cloze"].forEach(function(t){L.forEach(function(x){if(t==="cloze"&&!clozeOf(x))return;Qs.push({x:x,t:t,r:0})})});
+      total=Qs.length;task();return;
+    }
+    var x=L[k];wE(c,"div","لغت جدید "+(k+1)+" از "+L.length+" | اول فقط یاد بگیر","t").style.direction="rtl";
+    gBig(c,x.w,true);gBig(c,x.fa);
+    if(x.ctx){var sn=wE(c,"div",norm(x.ctx));sn.style.cssText="direction:ltr;text-align:left;margin:10px 0;line-height:1.8;color:var(--mute)"}
+    var r=wE(c,"div");r.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0";
+    wE(r,"button","از آهنگ","main").onclick=function(){hear(x)};wE(r,"button","تلفظ").onclick=function(){sayW(x.w)};
+    hear(x);
+    var n=wE(c,"button",k+1<L.length?"بعدی":"شروع تمرین","main");n.style.marginTop="8px";n.onclick=function(){intro(k+1)};
+  }
+  function fin(){
+    L.forEach(function(x){x.lr=1;x.box=Math.max(1,x.box||0);setDue(x)});saveW();
+    gDone(c,"درس تموم شد: "+L.length+" لغت یاد گرفتی",L.map(function(x){return x.w+" = "+x.fa}).concat(["از فردا توی «مرور امروز» (تب لغت‌ها) دوباره می‌بینیشون."]),gLearn);
+  }
+  function task(){
+    c.innerHTML="";
+    if(!Qs.length){fin();return}
+    var q=Qs.shift(),x=q.x,bar=wE(c,"div","","tb");wE(bar,"i").style.width=Math.round(done*100/total)+"%";
+    function after(good){
+      if(good)done++;else if(q.r<2){q.r++;Qs.push(q)}else done++;
+      stDay().q++;stSave();
+      var n=wE(c,"button","بعدی","main");n.style.marginTop="12px";n.onclick=task;
+    }
+    function fb(key,sn){return function(good,b){gLock(c,x,key);if(!good)b.classList.add("bad");if(sn)sn.textContent=norm(x.ctx);after(good)}}
+    if(q.t==="mean"){gBig(c,x.w,true);wE(c,"button","شنیدن").onclick=function(){hear(x)};gOpts(c,x,"fa",pool,fb("fa"))}
+    else if(q.t==="listen"){wE(c,"div","بشنو و نوشتهٔ درست رو انتخاب کن").style.margin="12px 0";wE(c,"button","پخش دوباره","main").onclick=function(){hear(x)};hear(x);gOpts(c,x,"w",pool,fb("w"))}
+    else if(q.t==="cloze"){var sn=wE(c,"div",clozeOf(x));sn.style.cssText="font-size:20px;line-height:1.8;direction:ltr;text-align:left;margin:12px 0";gOpts(c,x,"w",pool,fb("w",sn))}
+    else{
+      gBig(c,x.fa);wE(c,"button","شنیدن").onclick=function(){hear(x)};
+      var inp=wE(c,"input");inp.type="text";inp.dir="ltr";inp.autocapitalize="none";inp.autocomplete="off";inp.style.marginTop="10px";
+      var ok=wE(c,"button","بررسی","main");ok.style.marginTop="10px";var dn=false;
+      function chk(){
+        if(dn)return;dn=true;var good=inp.value.trim().toLowerCase()===x.w;inp.disabled=true;ok.remove();
+        var r=wE(c,"div",good?"درسته!":"جواب درست: "+x.w);r.style.cssText="margin-top:10px;font-weight:600;direction:ltr;color:"+(good?"var(--acc)":"var(--bad)");after(good);
+      }
+      ok.onclick=chk;inp.onkeydown=function(e){if(e.key==="Enter")chk()};inp.focus();
+    }
+  }
+  intro(0);
+}
+
+/* ---------- hangman ---------- */
+function gHang(){
+  var pool=W.filter(function(x){return x.fa&&/^[a-z'-]{3,}$/.test(x.w)});
+  if(!pool.length){$("wInfo").textContent="لغتی با معنی و حروف انگلیسی ساده پیدا نشد.";return}
+  var list=shuf(pool.slice().sort(function(a,b){return (a.box||0)-(b.box||0)+(Math.random()-.5)*3}).slice(0,5)),i=0,score=0,c=gHost();
+  function draw(){
+    c.innerHTML="";
+    if(i>=list.length){gDone(c,"آدم‌آویزی: "+score+" از "+list.length,[],gHang);return}
+    var x=list[i],used={},lives=6,over=false,bt={};
+    wE(c,"div",(i+1)+" / "+list.length,"t");
+    gBig(c,x.fa);wE(c,"button","شنیدن").onclick=function(){hear(x)};
+    var wd=gBig(c,"",true);wd.style.letterSpacing="4px";
+    var lv=wE(c,"div","","t");lv.style.cssText="direction:rtl;text-align:center";
+    var kb=wE(c,"div","","kb"),msg=wE(c,"div","");msg.style.cssText="margin:8px 0;font-weight:600;text-align:center";
+    function show(){wd.textContent=x.w.split("").map(function(ch){return /[a-z]/.test(ch)&&!used[ch]?"_":ch}).join(" ");lv.textContent="جان: "+"♥".repeat(Math.max(0,lives))}
+    function finish(win){
+      over=true;x.w.split("").forEach(function(ch){used[ch]=1});show();
+      [].forEach.call(kb.children,function(b){b.disabled=true});
+      msg.textContent=win?"آفرین!":"باختی. جواب: "+x.w;msg.style.color=win?"var(--acc)":"var(--bad)";
+      if(win)score++;gGrade(x,win);hear(x);
+      var n=wE(c,"button","بعدی","main");n.onclick=function(){i++;draw()};
+    }
+    function press(ch){
+      if(over||used[ch])return;used[ch]=1;bt[ch].disabled=true;
+      if(x.w.indexOf(ch)<0){lives--;bt[ch].classList.add("bad")}else bt[ch].classList.add("good");
+      show();
+      var all=x.w.split("").every(function(h){return !/[a-z]/.test(h)||used[h]});
+      if(all)finish(true);else if(lives<=0)finish(false);
+    }
+    "abcdefghijklmnopqrstuvwxyz".split("").forEach(function(ch){bt[ch]=wE(kb,"button",ch);bt[ch].onclick=function(){press(ch)}});
+    wE(c,"button","کمک: یه حرف (یه جان کم میشه)").onclick=function(){
+      if(over||lives<=1)return;var ch=x.w.split("").filter(function(h){return /[a-z]/.test(h)&&!used[h]})[0];if(!ch)return;lives--;press(ch);
+    };
+    show();
+  }
+  draw();
+}
+
+/* ---------- memory cards ---------- */
+function gMem(){
+  var items=W.filter(function(x){return x.fa}).sort(function(a,b){return (a.box||0)-(b.box||0)+(Math.random()-.5)*3}).slice(0,6),cards=[];
+  items.forEach(function(x){cards.push({x:x,k:"e"});cards.push({x:x,k:"f"})});shuf(cards);
+  var c=gHost(),t0=Date.now(),moves=0,left=items.length,open=[],lock=false;
+  wE(c,"h1","حافظه: جفت‌ها رو پیدا کن");
+  var inf=wE(c,"div","","t");inf.style.direction="rtl";
+  var g=wE(c,"div","","mgr");
+  var tk=setInterval(function(){if(!document.body.contains(inf)){clearInterval(tk);return}inf.textContent=Math.round((Date.now()-t0)/1000)+" ثانیه | حرکت: "+moves},500);
+  cards.forEach(function(cd){
+    var b=wE(g,"button","؟","mc");b.dir="auto";cd.b=b;
+    b.onclick=function(){
+      if(lock||cd.done||open.indexOf(cd)>-1)return;
+      b.textContent=cd.k==="e"?cd.x.w:cd.x.fa;b.classList.add("up");if(cd.k==="e")hear(cd.x);open.push(cd);
+      if(open.length<2)return;
+      moves++;var A=open[0],B=open[1];open=[];
+      if(A.x===B.x){
+        A.done=B.done=true;A.b.classList.add("ok2");B.b.classList.add("ok2");gGrade(A.x,true);
+        if(--left===0){clearInterval(tk);var sec=Math.round((Date.now()-t0)/1000),st=moves<=items.length+2?3:moves<=items.length*2?2:1;
+          gDone(c,"آفرین "+"★★★".slice(0,st)+"☆☆☆".slice(0,3-st),["زمان: "+sec+" ثانیه","حرکت: "+moves],gMem)}
+      }else{lock=true;setTimeout(function(){[A,B].forEach(function(z){z.b.textContent="؟";z.b.classList.remove("up")});lock=false},800)}
+    };
+  });
+}
+
+/* ---------- word rain ---------- */
+function gRain(){
+  var pool=W.filter(function(x){return x.fa}),c=gHost(),H=230,lives=3,score=0,lvl=1,drops=[],ended=false,last=performance.now(),spT=0,cur=null,res={};
+  wE(c,"h1","بارش کلمه: معنی پایین‌ترین کلمه رو بزن");
+  var hd=wE(c,"div","","t");hd.style.direction="rtl";
+  var field=wE(c,"div","","rf"),opts=wE(c,"div");
+  function upd(){hd.textContent="امتیاز: "+score+" | مرحله: "+lvl+" | جان: "+"♥".repeat(Math.max(0,lives))}
+  function mark(x,good){var r=res[x.w]||(res[x.w]={x:x,good:true});if(!good)r.good=false}
+  function end(){
+    if(ended)return;ended=true;
+    var best=lget("eli_wrain",0),nr=score>best;if(nr)lset("eli_wrain",score);
+    Object.keys(res).forEach(function(k){gGrade(res[k].x,res[k].good)});
+    gDone(c,"بارش کلمه: امتیاز "+score+(nr?" (رکورد جدید!)":""),["بهترین امتیاز: "+Math.max(best,score),"مرحله: "+lvl],gRain);
+  }
+  function rm(d){if(d.el.parentNode)d.el.parentNode.removeChild(d.el);drops.splice(drops.indexOf(d),1);if(cur===d){cur=null;opts.innerHTML=""}}
+  function lose(d){rm(d);mark(d.x,false);lives--;upd();if(lives<=0)end()}
+  function spawn(){
+    var x=pool[Math.floor(Math.random()*pool.length)];
+    if(drops.some(function(d){return d.x===x}))return;
+    var el=wE(field,"div",x.w,"rd");el.style.left=(22+Math.random()*56)+"%";el.style.top="0px";
+    drops.push({x:x,el:el,y:0});
+  }
+  function target(){
+    var low=null;drops.forEach(function(d){if(!low||d.y>low.y)low=d});
+    if(low===cur)return;
+    cur=low;opts.innerHTML="";drops.forEach(function(d){d.el.classList.toggle("tg",d===cur)});
+    if(!cur)return;
+    var d=cur;
+    gOpts(opts,d.x,"fa",pool,function(good,b){
+      if(ended||cur!==d)return;
+      if(good){mark(d.x,true);score++;if(score%5===0)lvl++;rm(d);upd()}
+      else{mark(d.x,false);lives--;b.classList.add("bad");b.disabled=true;upd();if(lives<=0)end()}
+    });
+  }
+  function frame(t){
+    if(ended||!document.body.contains(field)||$("wQuiz").classList.contains("hide")){ended=true;return}
+    var dt=Math.min(0.05,(t-last)/1000);last=t;
+    spT-=dt;if(spT<=0&&drops.length<3){spawn();spT=Math.max(1.5,3.6-lvl*0.25)}
+    var sp=26+lvl*7;
+    drops.slice().forEach(function(d){if(ended)return;d.y+=sp*dt;d.el.style.top=d.y+"px";if(d.y>=H-34)lose(d)});
+    if(!ended){target();requestAnimationFrame(frame)}
+  }
+  upd();requestAnimationFrame(frame);
+}
+
+/* ---------- true / false ---------- */
+function gTF(){
+  var pool=W.filter(function(x){return x.fa}),list=shuf(pool.slice().sort(function(a,b){return (a.box||0)-(b.box||0)+(Math.random()-.5)*3}).slice(0,15)),i=0,ok=0,streak=0,best=0,miss=[],c=gHost();
+  function draw(){
+    c.innerHTML="";
+    if(i>=list.length){gDone(c,"درست یا غلط: "+ok+" از "+list.length,["بهترین ردیف درست: "+best].concat(miss.length?["اشتباه‌ها:"].concat(miss):[]),gTF);return}
+    var x=list[i],truth=Math.random()<0.5,o=truth?x:shuf(pool.filter(function(y){return y.fa!==x.fa}))[0]||x;
+    truth=o===x;
+    wE(c,"div",(i+1)+" / "+list.length+" | ردیف درست: "+streak,"t").style.direction="rtl";
+    gBig(c,x.w,true);wE(c,"button","شنیدن").onclick=function(){hear(x)};
+    gBig(c,o.fa);
+    var row=wE(c,"div");row.style.cssText="display:flex;gap:10px;margin-top:14px";
+    var msg=wE(c,"div","");msg.style.cssText="margin-top:12px;text-align:center;font-weight:600";
+    function ans(a){
+      [].forEach.call(row.children,function(b){b.disabled=true});
+      var good=a===truth;gGrade(x,good);
+      if(good){ok++;streak++;best=Math.max(best,streak);msg.textContent="درسته";msg.style.color="var(--acc)"}
+      else{streak=0;miss.push(x.w+" = "+x.fa);msg.textContent="غلط بود. معنی درست: "+x.fa;msg.style.color="var(--bad)"}
+      setTimeout(function(){i++;draw()},good?700:1800);
+    }
+    var t=wE(row,"button","درسته","main"),f=wE(row,"button","غلطه","del");
+    t.style.flex=f.style.flex="1";t.onclick=function(){ans(true)};f.onclick=function(){ans(false)};
+  }
+  draw();
+}
 
 /* ---------- app mode ---------- */
 if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist()}catch(e){}}
