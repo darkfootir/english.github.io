@@ -247,8 +247,8 @@ a.hb{text-decoration:none}
   <h1>کتاب جدید</h1>
   <div class="card">
     <label for="bnN">نام کتاب</label><input type="text" id="bnN">
-    <label for="bnP">فایل PDF کتاب</label><input type="file" id="bnP" accept="application/pdf,.pdf">
-    <label for="bnA">فایل صوتی (اختیاری؛ اگه فصل‌به‌فصله چندتا انتخاب کن)</label><input type="file" id="bnA" accept="audio/*" multiple>
+    <label for="bnP">فایل کتاب (PDF، یا یه فایل ZIP که PDF و صدا با هم توشه)</label><input type="file" id="bnP">
+    <label for="bnA">فایل صوتی جدا (اختیاری؛ اگه تو ZIP بود لازم نیست)</label><input type="file" id="bnA" multiple>
     <div class="row" style="margin-top:10px;justify-content:flex-start"><button class="main" id="bnSave">ذخیره</button><span id="bnM" class="t"></span></div>
   </div>
 </section>
@@ -1056,12 +1056,67 @@ function renderBooks(){
 $("goB").onclick=function(){show("vBooks")};$("hmB").onclick=function(){show("vHome")};
 $("bkNew").onclick=function(){$("bnN").value="";$("bnP").value="";$("bnA").value="";$("bnM").textContent="";show("vBookNew")};
 $("bnCancel").onclick=function(){show("vBooks")};
+function zipEntries(file){
+  var sz=file.size,tail=Math.min(sz,66000);
+  return file.slice(sz-tail).arrayBuffer().then(function(buf){
+    var dv=new DataView(buf),i=buf.byteLength-22;
+    while(i>=0&&dv.getUint32(i,true)!==0x06054b50)i--;
+    if(i<0)throw new Error("zip");
+    var cnt=dv.getUint16(i+10,true),cdSize=dv.getUint32(i+12,true),cdOff=dv.getUint32(i+16,true);
+    return file.slice(cdOff,cdOff+cdSize).arrayBuffer().then(function(cb){
+      var d=new DataView(cb),u8=new Uint8Array(cb),p=0,ents=[];
+      for(var k=0;k<cnt&&p+46<=cb.byteLength;k++){
+        var nl=d.getUint16(p+28,true),el=d.getUint16(p+30,true),cl=d.getUint16(p+32,true);
+        ents.push({method:d.getUint16(p+10,true),csz:d.getUint32(p+20,true),off:d.getUint32(p+42,true),name:new TextDecoder().decode(u8.subarray(p+46,p+46+nl))});
+        p+=46+nl+el+cl;
+      }
+      return ents;
+    });
+  });
+}
+function zipBlob(file,e,type){
+  return file.slice(e.off,e.off+30).arrayBuffer().then(function(h){
+    var d=new DataView(h),st=e.off+30+d.getUint16(26,true)+d.getUint16(28,true),data=file.slice(st,st+e.csz);
+    if(e.method===0)return new Blob([data],{type:type});
+    if(e.method===8)return new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob().then(function(b){return new Blob([b],{type:type})});
+    throw new Error("method");
+  });
+}
+var AUDX={mp3:"audio/mpeg",m4a:"audio/mp4",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",opus:"audio/ogg",flac:"audio/flac"};
+function prepBook(f){
+  return f.slice(0,4).arrayBuffer().then(function(h){
+    var m=String.fromCharCode.apply(null,new Uint8Array(h));
+    if(m==="%PDF"||/\.pdf$/i.test(f.name))return{pdf:f,audios:[]};
+    if(m.slice(0,2)==="PK"){
+      return zipEntries(f).then(function(es){
+        es=es.filter(function(e){return !/\/$/.test(e.name)&&e.name.indexOf("__MACOSX")<0&&!/(^|\/)\._/.test(e.name)});
+        var base=function(n){return n.split("/").pop()},pe=es.filter(function(e){return /\.pdf$/i.test(e.name)})[0];
+        if(!pe)throw new Error("nopdf");
+        var ae=es.filter(function(e){return AUDX[(base(e.name).split(".").pop()||"").toLowerCase()]}).sort(function(a,b){return base(a.name).localeCompare(base(b.name),undefined,{numeric:true})});
+        return zipBlob(f,pe,"application/pdf").then(function(pb){
+          return ae.reduce(function(p,e){return p.then(function(out){var x=AUDX[base(e.name).split(".").pop().toLowerCase()];return zipBlob(f,e,x).then(function(b){out.push(new File([b],base(e.name),{type:x}));return out})})},Promise.resolve([])).then(function(auds){return{pdf:new File([pb],base(pe.name),{type:"application/pdf"}),audios:auds}});
+        });
+      });
+    }
+    if(m==="Rar!")throw new Error("rar");
+    throw new Error("type");
+  });
+}
 $("bnSave").onclick=function(){
-  var f=$("bnP").files[0],n=$("bnN").value.trim();
-  if(!f){$("bnM").textContent="فایل PDF رو انتخاب کن.";return}
+  var f=$("bnP").files[0],n=$("bnN").value.trim(),msg=function(t){$("bnM").textContent=t};
+  if(!f){msg("فایل کتاب رو انتخاب کن.");return}
   if(!n)n=f.name.replace(/\.[^.]+$/,"");
-  tx("readwrite",function(s){return s.put({id:Date.now()+"",name:n,kind:"book",pdf:f,audios:[].slice.call($("bnA").files),added:Date.now()})})
-    .then(function(){refresh();show("vBooks")}).catch(function(){$("bnM").textContent="ذخیره نشد. شاید حافظه پر باشه."});
+  msg("در حال آماده کردن فایل (اگه ZIP بزرگه چند لحظه صبر کن)...");
+  prepBook(f).then(function(r){
+    var auds=r.audios.concat([].slice.call($("bnA").files));
+    return tx("readwrite",function(s){return s.put({id:Date.now()+"",name:n,kind:"book",pdf:r.pdf,audios:auds,added:Date.now()})}).then(function(){refresh();show("vBooks")});
+  }).catch(function(e){
+    var m=e&&e.message;
+    msg(m==="rar"?"این فایل RAR هست و اپ نمی‌تونه بازش کنه. با برنامهٔ ZArchiver تو گوشی بازش کن و PDF و صدا رو جدا انتخاب کن."
+      :m==="nopdf"?"تو این ZIP فایل PDF پیدا نشد."
+      :m==="type"?"این فایل نه PDF هست نه ZIP. اگه فایل دیگه‌ایه، اول بازش کن و PDF و صدا رو جدا انتخاب کن."
+      :"فایل خونده نشد یا ذخیره نشد. شاید حافظه پر باشه یا ZIP خراب باشه.");
+  });
 };
 function loadPdfjs(){
   if(PDFJS)return Promise.resolve(PDFJS);
