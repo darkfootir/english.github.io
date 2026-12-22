@@ -1320,21 +1320,24 @@ function kwAlign(tr,quiet){
   for(k=lk+1;k<n;k++)tm[k]=tm[lk]+.35*(k-lk);
   var m=BK.m;(m.wt||(m.wt={}))[BK.page]=tm.map(function(x){return Math.round(x*100)/100});
   var sy=kwSync();sy[BK.page]=[tm[0],tm[n-1]+.9];bmSet();KW.last=-1;if(!quiet)bkMsg("زمان کلمه‌ها تنظیم شد.")}
+var WSRC="import(\"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1\").then(T=>T.pipeline(\"automatic-speech-recognition\",\"Xenova/whisper-tiny.en\",{progress_callback:p=>{if(p&&p.status===\"progress\"&&p.progress!=null)postMessage({k:\"dl\",p:p.progress})}})).then(p=>{onmessage=async e=>{let o;try{o=await p(e.data.a,{return_timestamps:\"word\"})}catch(x){try{o=await p(e.data.a,{return_timestamps:true})}catch(y){postMessage({k:\"err\"});return}}postMessage({k:\"res\",c:(o.chunks||[]).map(c=>({t:c.text,s:c.timestamp[0]||0}))})};postMessage({k:\"ready\"})}).catch(()=>postMessage({k:\"fail\"}))";
 function kwTrans(){
   var ix=+$("bAs").value||0,a=(BK.rec.audios||[])[ix];if(!a){bkMsg("برای این کتاب صوتی نیست.");return}
-  if(KW.busy)return;KW.busy=true;var key=tKey(),W=[],T=[];try{keepAwake()}catch(e){}bkMsg("آماده‌سازی صدا...");
-  decodeAudio(a).then(function(au){return loadAsr(bkMsg).then(function(pp){
-    var S=16000,win=30*S,stp=26*S,pos=0;
-    function step(){if(pos>=au.length)return Promise.resolve();
-      bkMsg("تشخیص صدا: "+Math.round(pos/au.length*100)+"٪ (تا تموم نشده از اپ نرو)");
-      var last=pos+win>=au.length,base=pos/S;
-      return pp(au.slice(pos,pos+win),{return_timestamps:"word"}).then(function(o){
-        (o.chunks||[]).forEach(function(c){var s=base+(c.timestamp[0]||0),w=nrm(c.text);if(w&&(last||s<base+26)){W.push(w);T.push(Math.round(s*100)/100)}});
-        pos+=stp;return step()})}
-    return step()})})
-  .then(function(){try{localStorage.setItem(key,JSON.stringify({w:W,t:T}))}catch(e){bkMsg("جا برای ذخیره کم بود.");return}bkMsg("تشخیص تموم شد.");KW.busy=false;kwAuto()})
-  .catch(function(){bkMsg("تشخیص صدا انجام نشد. نت یا حافظه کم بود؛ دوباره امتحان کن.")})
-  .then(function(){KW.busy=false;try{if(wl){wl.release();wl=null}}catch(e){}});
+  if(KW.busy)return;KW.busy=true;var key=tKey(),W=[],T=[],w=null;try{keepAwake()}catch(e){}bkMsg("آماده‌سازی صدا...");
+  function done(m){KW.busy=false;try{if(w)w.terminate()}catch(e){}try{if(wl){wl.release();wl=null}}catch(e){}if(m)bkMsg(m)}
+  setTimeout(function(){decodeAudio(a).then(function(au){return new Promise(function(res,rej){
+    w=new Worker(URL.createObjectURL(new Blob([WSRC],{type:"text/javascript"})));
+    var S=16000,win=30*S,stp=26*S,pos=0,last=false,base=0;bkMsg("دانلود مدل...");
+    function next(){if(pos>=au.length)return res();bkMsg("تشخیص صدا: "+Math.round(pos/au.length*100)+"٪ (اپ آزاده؛ ولی تا تموم نشده نبندش)");
+      last=pos+win>=au.length;base=pos/S;var sl=au.slice(pos,pos+win);w.postMessage({a:sl},[sl.buffer])}
+    w.onmessage=function(e){var d=e.data;
+      if(d.k==="dl")bkMsg("دانلود مدل: "+Math.round(d.p)+"٪");
+      else if(d.k==="ready")next();
+      else if(d.k==="res"){d.c.forEach(function(c){var s=base+c.s,x=nrm(c.t);if(x&&(last||s<base+26)){W.push(x);T.push(Math.round(s*100)/100)}});pos=last?au.length:pos+stp;next()}
+      else rej(new Error("x"))};
+    w.onerror=function(){rej(new Error("x"))}})})
+  .then(function(){try{localStorage.setItem(key,JSON.stringify({w:W,t:T}))}catch(e){done("جا برای ذخیره کم بود.");return}done("تشخیص تموم شد.");kwAuto()})
+  .catch(function(){done("تشخیص صدا انجام نشد. نت لازمه یا فایل صوتی زیادی بلنده.")})},60)
 }
 $("bkAl").onclick=function(){var t=tGet();if(t){BK.m.wt&&delete BK.m.wt[BK.page];kwAlign(t)}else kwTrans()};
 
