@@ -153,6 +153,14 @@ a.hb{text-decoration:none}
 .fcw{font:600 32px Georgia,serif;direction:ltr}.fch{color:var(--mute);font-size:13px}.fcf{font-size:22px;color:var(--acc)}
 .fca{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.fc{animation:none}}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mg>div{display:flex;flex-direction:column;gap:8px}
+.mt{padding:12px 6px;min-height:52px;border-radius:12px;word-break:break-word}
+.mt.sel{border-color:var(--acc);color:var(--acc)}
+.mt.no{border-color:var(--bad);color:var(--bad)}
+.mt.ok{visibility:hidden}
+.tb{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}
+.tb i{display:block;height:100%;width:100%;background:var(--acc);transition:width 1s linear}
 </style>
 </head>
 <body>
@@ -270,6 +278,10 @@ a.hb{text-decoration:none}
     <div class="wbar"><i id="wBar"></i></div>
     <button id="wRev" class="main wbig"></button>
     <div id="wModes" class="row" style="margin-bottom:6px;justify-content:flex-start"><button class="main" data-m="mean">تمرین معنی</button><button class="main" data-m="listen">تمرین شنیدن</button><button class="main" data-m="spell">تمرین نوشتن</button><button id="wWeak">تمرین ضعیف‌ها</button></div>
+    <div class="t" style="direction:rtl;margin:10px 0 4px">بازی و آزمون</div>
+    <div id="wGames" class="row" style="margin-bottom:8px;justify-content:flex-start"><button class="main" data-g="match">جفت‌کن</button><button class="main" data-g="speed">سرعتی ۶۰ ثانیه</button><button class="main" data-g="cloze">جای خالی</button><button class="main" data-g="exam">آزمون</button></div>
+    <div class="t" style="direction:rtl;margin:10px 0 4px">شدوینگ (تمرین گفتار و تلفظ)</div>
+    <div class="row" style="margin-bottom:8px;justify-content:flex-start"><button class="main" id="shW">گفتن کلمه‌ها</button><button class="main" id="shS">گفتن جمله‌ها</button></div>
     <div class="wtool"><input id="wSearch" type="search" dir="auto" placeholder="جستجو (انگلیسی یا فارسی)"><button id="wAdd">+ لغت جدید</button></div>
     <div id="wChips" class="wch"></div>
     <div class="row" style="justify-content:flex-start;margin-bottom:8px"><button id="wSort"></button><button id="wCopy">کپی لیست</button></div>
@@ -1603,10 +1615,11 @@ function segPlay(){
   if(sw.s==null)return;clearInterval(segT);au.currentTime=sw.s;au.play();
   segT=setInterval(function(){if(au.currentTime>=sw.e||au.paused){clearInterval(segT);au.pause()}},25);
 }
-function hear(x){
-  var sg=x.sid&&x.s!=null?songs.filter(function(y){return y.id===x.sid})[0]:null;
-  if(!sg){hear(x);return}
-  function go(){clearInterval(clipT);wa.currentTime=Math.max(0,x.s);wa.play();clipT=setInterval(function(){if(wa.currentTime>=x.e||wa.paused){clearInterval(clipT);wa.pause()}},25)}
+function hear(x,line){
+  var a=line?x.ls:x.s,b=line?x.le:x.e;
+  var sg=x.sid&&a!=null?songs.filter(function(y){return y.id===x.sid})[0]:null;
+  if(!sg){if(line&&x.ctx)speak(norm(x.ctx));else sayW(x.w);return}
+  function go(){clearInterval(clipT);wa.currentTime=Math.max(0,a);wa.play();clipT=setInterval(function(){if(wa.currentTime>=b||wa.paused){clearInterval(clipT);wa.pause()}},25)}
   if(waSid!==sg.id){if(waUrl)URL.revokeObjectURL(waUrl);waUrl=URL.createObjectURL(sg.audio);waSid=sg.id;wa.src=waUrl;wa.onloadedmetadata=go;wa.load()}else go();
 }
 try{W=JSON.parse(localStorage.getItem("eli_words")||"[]");if(!Array.isArray(W))W=[]}catch(e){W=[]}
@@ -1628,7 +1641,7 @@ function openWord(raw,ln,sp){
     var ws=[].slice.call(ln.querySelectorAll(".w")),k=ws.indexOf(sp),li=+ln.dataset.i;
     var wt=ws.map(function(n){return Math.max(2,n.textContent.length)}),tot=wt.reduce(function(a,b){return a+b},0);
     var t0=L[li].t+offset,D=Math.min(Math.max(endOf(li)-t0,0.5),Math.max(1.2,tot*0.12)),pre=wt.slice(0,k).reduce(function(a,b){return a+b},0);
-    sw.li=li;sw.s=Math.max(0,t0+D*pre/tot-0.15);sw.e=t0+D*(pre+wt[k])/tot+0.25;
+    sw.li=li;sw.s=Math.max(0,t0+D*pre/tot-0.15);sw.e=t0+D*(pre+wt[k])/tot+0.25;sw.ls=Math.max(0,t0-0.1);var le=endOf(li);sw.le=(isFinite(le)&&le<1e8)?le+0.1:sw.ls+8;
   }
   $("sw").textContent=w;$("sCtx").textContent=sw.ctx;$("sDef").textContent="";$("sMsg").textContent="";
   $("sFa").value=i>-1?W[i].fa:vocabFor(w);syncSave();$("sheet").classList.remove("hide");if(sw.s!=null)segPlay();else speak(q);
@@ -1656,7 +1669,7 @@ function closeSheet(){
 }
 $("sSave").onclick=function(){
   var i=findW(sw.w);
-  if(i>-1)W.splice(i,1);else W.push({w:sw.w,fa:$("sFa").value.trim(),ctx:sw.ctx,song:sw.song,sid:sw.sid,s:sw.s,e:sw.e,box:0,added:Date.now()});
+  if(i>-1)W.splice(i,1);else W.push({w:sw.w,fa:$("sFa").value.trim(),ctx:sw.ctx,song:sw.song,sid:sw.sid,s:sw.s,e:sw.e,ls:sw.ls,le:sw.le,box:0,added:Date.now()});
   saveW();syncSave();
 };
 $("sSpk").onclick=function(){sayW(sw.w)};
@@ -1726,7 +1739,7 @@ function startReview(list){
     var w=wE(c,"div","","fc"),h=wE(w,"div","","fcw");h.textContent=x.w;var hint=wE(w,"div","بزن تا معنی رو ببینی","fch");
     var act=wE(c,"div","","fca"),fl=false;
     wE(act,"button","شنیدن").onclick=function(){hear(x)};hear(x);
-    w.onclick=function(){if(fl)return;fl=true;hint.textContent=x.fa||"(بدون معنی)";hint.className="fcf";
+    w.onclick=function(){if(fl)return;fl=true;hint.textContent=x.fa||"(بدون معنی)";hint.className="fcf";if(x.ctx){var cx=wE(w,"div",norm(x.ctx),"t");cx.style.cssText="margin-top:10px;font-size:13px"}
       wE(act,"button","بلد بودم","main").onclick=function(){grade(x,true)};
       wE(act,"button","نه، هنوز","del").onclick=function(){grade(x,false)}};
   }
@@ -1802,6 +1815,236 @@ function nextQ(){
   }
 }
 saveW();
+
+/* ---------- word games and exam ---------- */
+function gHost(){var c=$("wQuiz");c.innerHTML="";$("wHub").classList.add("hide");c.classList.remove("hide");return c}
+function gGrade(x,good){x.box=good?Math.min(4,(x.box||0)+1):0;setDue(x);stDay().q++;stSave();saveW()}
+function gNeed(n,fa){
+  var k=W.filter(function(x){return !fa||x.fa}).length;
+  if(k<n){$("wInfo").textContent="برای این بخش حداقل "+n+" لغت"+(fa?" با معنی":"")+" لازمه.";return true}
+  return false;
+}
+function gDone(c,title,lines,again){
+  c.innerHTML="";wE(c,"h1",title);
+  lines.forEach(function(l){var e=wE(c,"div",l);e.dir="auto";e.style.margin="4px 0"});
+  var r=wE(c,"div");r.style.marginTop="12px";
+  wE(r,"button","دوباره","main").onclick=again;
+  var b=wE(r,"button","بازگشت به لغت‌ها");b.style.marginInlineStart="8px";b.onclick=showWords;
+}
+function clozeOf(x){
+  if(!x.ctx)return "";
+  var t=norm(x.ctx),re=new RegExp("(?<![A-Za-z'])"+x.w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-z])","i"),m=re.exec(t);
+  return m?t.slice(0,m.index)+"_____"+t.slice(m.index+m[0].length):"";
+}
+function gOpts(c,x,key,pool,cb){
+  var others=shuf(pool.filter(function(y){return y[key]!==x[key]})).slice(0,3);
+  shuf(others.concat([x])).forEach(function(y){var b=wE(c,"button",y[key],"opt");b.dir="auto";b.onclick=function(){cb(y===x,b,y)}});
+}
+function gLock(c,x,key){[].forEach.call(c.querySelectorAll(".opt"),function(o){o.disabled=true;if(o.textContent===x[key])o.classList.add("good")})}
+function gBig(c,t,ltr){var e=wE(c,"div",t);e.style.cssText="font-size:24px;font-weight:600;text-align:center;margin:14px 0;"+(ltr?"direction:ltr":"");return e}
+
+/* match game */
+function gMatch(){
+  var items=W.filter(function(x){return x.fa}).sort(function(a,b){return (a.box||0)-(b.box||0)+(Math.random()-.5)*3}).slice(0,6);
+  var c=gHost(),t0=Date.now(),miss=0,left=items.length,bad={},se=null,sf=null;
+  wE(c,"h1","جفت‌کن: هر لغت رو به معنیش وصل کن");
+  var inf=wE(c,"div","","t");inf.style.direction="rtl";
+  var g=wE(c,"div","","mg"),ce=wE(g,"div"),cf=wE(g,"div");
+  var tk=setInterval(function(){if(!document.body.contains(inf)){clearInterval(tk);return}inf.textContent=Math.round((Date.now()-t0)/1000)+" ثانیه | اشتباه: "+miss},500);
+  function end(){
+    clearInterval(tk);var sec=Math.round((Date.now()-t0)/1000),st=miss===0&&sec<=45?3:miss<=2?2:1;
+    gDone(c,"آفرین "+"★★★".slice(0,st)+"☆☆☆".slice(0,3-st),["زمان: "+sec+" ثانیه","اشتباه: "+miss],gMatch);
+  }
+  function pick(kind,x,b){
+    if(kind==="e"){if(se)se.b.classList.remove("sel");se={x:x,b:b};hear(x)}else{if(sf)sf.b.classList.remove("sel");sf={x:x,b:b}}
+    b.classList.add("sel");
+    if(!se||!sf)return;
+    var A=se,B=sf;se=sf=null;
+    if(A.x===B.x){A.b.classList.add("ok");B.b.classList.add("ok");gGrade(A.x,!bad[A.x.w]);if(--left===0)end()}
+    else{miss++;bad[A.x.w]=bad[B.x.w]=1;A.b.classList.add("no");B.b.classList.add("no");setTimeout(function(){[A.b,B.b].forEach(function(n){n.classList.remove("no","sel")})},450)}
+  }
+  shuf(items.slice()).forEach(function(x){var b=wE(ce,"button",x.w,"mt");b.dir="ltr";b.onclick=function(){pick("e",x,b)}});
+  shuf(items.slice()).forEach(function(x){var b=wE(cf,"button",x.fa,"mt");b.dir="auto";b.onclick=function(){pick("f",x,b)}});
+}
+
+/* speed game: 60s, combo, wrong answer costs 3s */
+function gSpeed(){
+  var pool=W.filter(function(x){return x.fa}),c=gHost(),left=60,score=0,combo=0,ok=0,tot=0,res={},ended=false;
+  wE(c,"h1","سرعتی");
+  var hd=wE(c,"div","","t");hd.style.direction="rtl";
+  var bar=wE(c,"div","","tb"),fill=wE(bar,"i"),box=wE(c,"div");
+  function upd(){hd.textContent="امتیاز: "+score+" | ردیف درست: "+combo+" | "+left+" ثانیه";fill.style.width=(left*100/60)+"%"}
+  var tm=setInterval(function(){left--;upd();if(left<=0)end()},1000);
+  function end(){
+    if(ended)return;ended=true;clearInterval(tm);
+    var best=lget("eli_wbest",0),rec2=score>best;if(rec2)lset("eli_wbest",score);
+    Object.keys(res).forEach(function(k){gGrade(res[k].x,res[k].good)});
+    var miss=Object.keys(res).filter(function(k){return !res[k].good}).map(function(k){return res[k].x.w+" = "+res[k].x.fa});
+    gDone(c,"امتیاز: "+score+(rec2?" (رکورد جدید!)":""),["درست: "+ok+" از "+tot,"بهترین امتیاز: "+Math.max(best,score)].concat(miss.length?["اشتباه‌ها:"].concat(miss):[]),gSpeed);
+  }
+  function q(){
+    box.innerHTML="";upd();
+    var x=pool[Math.floor(Math.random()*pool.length)],rev=Math.random()<0.5,key=rev?"w":"fa";
+    gBig(box,rev?x.fa:x.w,!rev);
+    gOpts(box,x,key,pool,function(good,b){
+      if(ended)return;tot++;var r=res[x.w]||(res[x.w]={x:x,good:true});
+      if(good){ok++;combo++;score+=1+Math.min(3,Math.floor(combo/3));b.classList.add("good")}
+      else{combo=0;r.good=false;b.classList.add("bad");left=Math.max(0,left-3)}
+      upd();if(left<=0){end();return}setTimeout(function(){if(!ended)q()},300);
+    });
+  }
+  q();
+}
+
+/* cloze: the word is hidden inside the sentence it came from */
+function gCloze(){
+  var list=W.filter(clozeOf);
+  if(!list.length){$("wInfo").textContent="این بازی جمله لازم داره. لغت‌هایی که از داخل پخش‌کننده ذخیره می‌کنی جمله دارن.";return}
+  if(gNeed(4))return;
+  list=shuf(list.slice()).slice(0,10);var i=0,ok=0,miss=[],c=gHost();
+  function draw(){
+    c.innerHTML="";
+    if(i>=list.length){gDone(c,"جای خالی: "+ok+" از "+list.length,miss.map(function(x){return x.w+(x.fa?" = "+x.fa:"")}),gCloze);return}
+    var x=list[i];wE(c,"div",(i+1)+" / "+list.length,"t");
+    var sn=wE(c,"div",clozeOf(x));sn.style.cssText="font-size:20px;line-height:1.8;direction:ltr;text-align:left;margin:12px 0";
+    if(x.fa){var h=wE(c,"div","راهنما: "+x.fa,"t");h.style.cssText="direction:rtl;margin-bottom:6px"}
+    gOpts(c,x,"w",W,function(good,b){
+      gLock(c,x,"w");if(good)ok++;else{b.classList.add("bad");miss.push(x)}
+      gGrade(x,good);sn.textContent=norm(x.ctx);hear(x);
+      var n=wE(c,"button","بعدی","main");n.style.marginTop="12px";n.onclick=function(){i++;draw()};
+    });
+  }
+  draw();
+}
+
+/* exam: mixed question types, no feedback until the end, scored */
+var exTimed=false;
+function gExamSetup(){
+  var c=gHost();wE(c,"h1","آزمون");
+  var h=lget("eli_wexams",[]);
+  if(h.length)wE(c,"div","نمره‌های اخیر: "+h.slice(-5).map(function(e){return e.p+"٪"}).join("  ،  "),"t").style.direction="rtl";
+  var tg=wE(c,"button","زمان‌دار (۲۰ ثانیه برای هر سؤال): "+(exTimed?"روشن":"خاموش"));tg.style.marginTop="8px";tg.onclick=function(){exTimed=!exTimed;gExamSetup()};
+  var r=wE(c,"div");r.style.cssText="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap";
+  [10,20,30].forEach(function(n){wE(r,"button",n+" سؤال","main").onclick=function(){gExam(n)}});
+  var d=wE(c,"div","سؤال‌ها ترکیبی‌ان: معنی، شنیدن، نوشتن و جای خالی. وسط آزمون جواب درست نشون داده نمیشه. آخرش نمره، تحلیل و اشتباه‌ها میاد.","t");d.style.direction="rtl";
+  wE(c,"button","بازگشت").onclick=showWords;
+}
+function gExam(n){
+  var pool=W.filter(function(x){return x.fa}),T=["mean","rev","listen","spell","cloze"],qi=0,tm=null;
+  var qs=shuf(pool.slice().sort(function(a,b){return (a.box||0)-(b.box||0)+(Math.random()-.5)*4}).slice(0,Math.min(n,pool.length))).map(function(x,k){
+    var t=T[k%T.length];if(t==="cloze"&&!clozeOf(x))t="mean";return{x:x,t:t,a:"",ok:false};
+  });
+  var c=gHost();
+  function ans(q,good,val){clearInterval(tm);q.ok=good;q.a=val;qi++;draw()}
+  function fin(){
+    var ok=qs.filter(function(q){return q.ok}).length,p=Math.round(ok*100/qs.length);
+    var h=lget("eli_wexams",[]),prev=h.length?h[h.length-1].p:null;h.push({t:Date.now(),p:p,n:qs.length});lset("eli_wexams",h.slice(-10));
+    qs.forEach(function(q){gGrade(q.x,q.ok)});
+    var nm={mean:"معنی",rev:"معنی به انگلیسی",listen:"شنیدن",spell:"نوشتن",cloze:"جای خالی"},by={};
+    qs.forEach(function(q){var o=by[q.t]||(by[q.t]=[0,0]);o[1]++;if(q.ok)o[0]++});
+    var lbl=p>=90?"عالی":p>=75?"خیلی خوب":p>=50?"قابل قبول":"نیاز به مرور بیشتر";
+    var lines=["نمره: "+p+"٪ ("+lbl+")"+(prev!=null?" | قبلی: "+prev+"٪":"")];
+    Object.keys(by).forEach(function(k){lines.push(nm[k]+": "+by[k][0]+" از "+by[k][1])});
+    qs.filter(function(q){return !q.ok}).forEach(function(q){lines.push("اشتباه: "+q.x.w+" = "+q.x.fa+"  (جواب تو: "+q.a+")")});
+    gDone(c,"نتیجهٔ آزمون: "+ok+" از "+qs.length,lines,function(){gExam(n)});
+  }
+  function draw(){
+    clearInterval(tm);c.innerHTML="";
+    if(qi>=qs.length){fin();return}
+    var q=qs[qi],x=q.x;wE(c,"div",(qi+1)+" / "+qs.length,"t");
+    if(exTimed){var bar=wE(c,"div","","tb"),f=wE(bar,"i"),left=20;tm=setInterval(function(){left--;f.style.width=(left*5)+"%";if(left<=0)ans(q,false,"(بی‌پاسخ)")},1000)}
+    if(q.t==="mean"){gBig(c,x.w,true);wE(c,"button","شنیدن").onclick=function(){hear(x)};gOpts(c,x,"fa",pool,function(g,b,y){ans(q,g,y.fa)})}
+    else if(q.t==="rev"){gBig(c,x.fa);gOpts(c,x,"w",pool,function(g,b,y){ans(q,g,y.w)})}
+    else if(q.t==="listen"){wE(c,"div","کلمه رو بشنو و نوشتهٔ درستش رو انتخاب کن").style.margin="12px 0";wE(c,"button","پخش دوباره","main").onclick=function(){hear(x)};hear(x);gOpts(c,x,"w",pool,function(g,b,y){ans(q,g,y.w)})}
+    else if(q.t==="cloze"){var sn=wE(c,"div",clozeOf(x));sn.style.cssText="font-size:20px;line-height:1.8;direction:ltr;text-align:left;margin:12px 0";gOpts(c,x,"w",pool,function(g,b,y){ans(q,g,y.w)})}
+    else{
+      gBig(c,x.fa);wE(c,"button","شنیدن").onclick=function(){hear(x)};
+      var inp=wE(c,"input");inp.type="text";inp.dir="ltr";inp.autocapitalize="none";inp.autocomplete="off";inp.style.marginTop="10px";
+      var go=wE(c,"button","ثبت","main");go.style.marginTop="10px";
+      function sub(){ans(q,inp.value.trim().toLowerCase()===x.w,inp.value.trim()||"(بی‌پاسخ)")}
+      go.onclick=sub;inp.onkeydown=function(e){if(e.key==="Enter")sub()};inp.focus();
+    }
+    var sk=wE(c,"button","نمی‌دونم");sk.style.marginTop="10px";sk.onclick=function(){ans(q,false,"(بی‌پاسخ)")};
+  }
+  draw();
+}
+[].forEach.call(document.querySelectorAll("#wGames button"),function(b){b.onclick=function(){
+  var g=b.dataset.g;
+  if(g==="cloze"){gCloze();return}
+  if(gNeed(4,1))return;
+  if(g==="match")gMatch();else if(g==="speed")gSpeed();else gExamSetup();
+}});
+
+/* ---------- shadowing: listen, then say it; speech recognition checks you ---------- */
+function sNorm(t){return norm(t).toLowerCase().replace(/[^a-z' ]/g," ").replace(/\s+/g," ").trim()}
+function lev(a,b){var d=[],i,j;for(i=0;i<=a.length;i++)d[i]=[i];for(j=1;j<=b.length;j++)d[0][j]=j;
+  for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function sim(a,b){var m=Math.max(a.length,b.length);return m?1-lev(a,b)/m:1}
+function tokOk(t,h){return t.length<=3?t===h:sim(t,h)>=0.8}
+function sScore(target,alts){
+  var T=sNorm(target).split(" ").filter(Boolean),best=null;
+  alts.forEach(function(a){
+    var H=sNorm(a).split(" ").filter(Boolean),miss=[],sm=0;
+    T.forEach(function(t){var t2=t.replace(/in'$/,"ing");if(!H.some(function(h){return tokOk(t,h)||tokOk(t2,h)}))miss.push(t)});
+    if(T.length===1)H.forEach(function(h){sm=Math.max(sm,sim(T[0],h))});
+    var p=T.length?(T.length-miss.length)/T.length:0;
+    if(!best||p>best.p||(p===best.p&&sm>best.sm))best={p:p,miss:miss,heard:a,sm:sm};
+  });
+  return best||{p:0,miss:T,heard:"",sm:0};
+}
+function sRec(cb){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){cb(null,"unsupported");return null}
+  var r=new SR(),got=false;r.lang="en-US";r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
+  r.onresult=function(e){got=true;var a=[];for(var i=0;i<e.results[0].length;i++)a.push(e.results[0][i].transcript);cb(a)};
+  r.onerror=function(e){got=true;cb(null,e.error)};
+  r.onend=function(){if(!got)cb(null,"nospeech")};
+  try{r.start()}catch(e){cb(null,"error")}
+  return r;
+}
+var SH_ERR={unsupported:"این مرورگر تشخیص گفتار نداره (کروم گوشی لازمه).","not-allowed":"اجازهٔ میکروفون داده نشده. تنظیمات کروم ← تنظیمات سایت ← میکروفون ← اجازه بده.","service-not-allowed":"اجازهٔ میکروفون داده نشده. تنظیمات کروم ← تنظیمات سایت ← میکروفون ← اجازه بده.",network:"تشخیص گفتار نیاز به نت داره.",nospeech:"صدایی نشنیدم. دوباره امتحان کن.","no-speech":"صدایی نشنیدم. دوباره امتحان کن."};
+function gShadow(mode){
+  if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){$("wInfo").textContent=SH_ERR.unsupported;return}
+  var list=W.filter(function(x){return mode==="w"||(x.ctx&&x.ctx.length>8)});
+  if(!list.length){$("wInfo").textContent=mode==="w"?"هنوز لغتی نداری.":"جمله لازمه: لغت‌هایی که از داخل پخش‌کننده ذخیره می‌کنی جمله دارن.";return}
+  list=list.sort(function(a,b){return (a.sh||0)-(b.sh||0)+(Math.random()-.5)*2}).slice(0,10);
+  var c=gHost(),i=0,res=[],rc=null;
+  function stop(){try{if(rc)rc.abort()}catch(e){}rc=null}
+  function draw(){
+    stop();c.innerHTML="";
+    if(i>=list.length){gDone(c,"شدوینگ تموم شد",res.map(function(r){return r.tag+": "+r.t}),function(){gShadow(mode)});return}
+    var x=list[i],target=mode==="w"?x.w:norm(x.ctx),st=null;
+    wE(c,"div",(i+1)+" / "+list.length,"t");
+    var big=gBig(c,target,true);if(mode==="s"){big.style.fontSize="20px";big.style.lineHeight="1.8"}
+    if(x.fa&&mode==="w"){var m=wE(c,"div",x.fa,"t");m.style.cssText="direction:rtl;text-align:center"}
+    var row=wE(c,"div");row.style.cssText="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0";
+    wE(row,"button","گوش بده","main").onclick=function(){hear(x,mode==="s")};
+    var mic=wE(row,"button","بگو (میکروفون)","main");
+    var out=wE(c,"div","","t");out.style.cssText="direction:rtl;margin:8px 0;line-height:1.9";
+    var r2=wE(c,"div");r2.style.cssText="display:flex;gap:8px;margin-top:8px";
+    wE(r2,"button","بعدی").onclick=function(){res.push(st||{tag:"رد شد",t:target});i++;draw()};
+    wE(r2,"button","خروج").onclick=function(){stop();showWords()};
+    hear(x,mode==="s");
+    mic.onclick=function(){
+      clearInterval(clipT);wa.pause();try{speechSynthesis.cancel()}catch(e){}
+      out.textContent="در حال گوش دادن... بگو";mic.disabled=true;
+      rc=sRec(function(alts,err){
+        mic.disabled=false;rc=null;
+        if(!alts){out.textContent=SH_ERR[err]||"مشکلی پیش اومد. دوباره امتحان کن.";return}
+        var r=sScore(target,alts),ok=r.p>=(mode==="w"?0.99:0.85),pc=Math.round(r.p*100);
+        if(ok){out.textContent="عالی! درست گفتی. شنیدم: «"+r.heard+"»";out.style.color="var(--acc)";st={tag:"درست",t:target};x.sh=(x.sh||0)+1;stDay().q++;stSave();saveW()}
+        else{
+          out.style.color="var(--bad)";st={tag:"نیاز به تمرین",t:target};
+          out.textContent=mode==="w"?(r.sm>=0.6?"نزدیک بود. ":"درست نبود. ")+"شنیدم: «"+r.heard+"». دوباره گوش بده و بگو."
+            :"درصد: "+pc+"٪. شنیدم: «"+r.heard+"». جا افتاده یا اشتباه: "+r.miss.join("، ");
+        }
+      });
+    };
+  }
+  draw();
+}
+$("shW").onclick=function(){gShadow("w")};
+$("shS").onclick=function(){gShadow("s")};
 
 /* ---------- app mode ---------- */
 if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist()}catch(e){}}
