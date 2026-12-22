@@ -105,6 +105,18 @@ a.hb{text-decoration:none}
 .song .lt{display:flex;align-items:center;gap:12px;min-width:0}
 #cvPrev{width:96px;height:96px;border-radius:12px;object-fit:cover;display:block;margin:6px 0}
 #pCov{display:block;width:min(56vw,230px);aspect-ratio:1;object-fit:cover;border-radius:16px;margin:12px auto 0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+
+#vBook .row button{border-radius:999px;font-size:13px;padding:6px 13px}
+#vBook{--bf:20px;--pg:var(--panel);--pk:var(--ink)}
+#vBook[data-th="paper"]{--pg:#f4ecd8;--pk:#2d2418}#vBook[data-th="black"]{--pg:#000;--pk:#d8dde6}
+#bkT{font-size:20px;margin:14px 0 4px;letter-spacing:.2px}
+#vBook .bpage{background:var(--pg);color:var(--pk);font-size:var(--bf);line-height:2.05;padding:24px 22px;border-radius:22px;border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.22);margin:10px 0}
+#vBook .bpara{margin:0 0 20px}.bw.kw{background:var(--acc);color:var(--on);border-radius:5px;padding:1px 3px;box-shadow:0 0 0 2px var(--acc)}
+.tron .bsn{display:block;margin-top:12px}.tron .bfa{border-inline-start:3px solid var(--acc);padding:2px 12px;font-size:calc(var(--bf) - 5px);opacity:.92;margin:4px 0 12px;background:rgba(94,234,212,.07);border-radius:0 10px 10px 0}
+#bkAud{border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.25)}
+#bkList .song{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.bcv{flex:none;width:54px;height:76px;border-radius:8px 14px 14px 8px;display:flex;align-items:center;justify-content:center;font:700 26px Georgia,serif;color:#fff;box-shadow:inset 5px 0 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.3)}
+.pb{height:6px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}.pb i{display:block;height:100%;background:var(--acc);border-radius:9px}#bkNew{border-radius:16px;padding:14px;font-size:16px}
 </style>
 </head>
 <body>
@@ -256,7 +268,7 @@ a.hb{text-decoration:none}
   <div class="row" style="margin-top:14px"><button id="bkBack">بازگشت</button></div>
   <div id="bkT" style="direction:ltr;unicode-bidi:plaintext;text-align:center;font-weight:700;margin:8px 0"></div>
   <div class="row" style="justify-content:flex-start;margin:10px 0;flex-wrap:wrap">
-    <button id="bkTr">ترجمه: خاموش</button><button id="bkHl">ماژیک: خاموش</button><button id="bkIm">نمایش: متن</button><button id="bkWd">کلمه‌ها</button><button id="bkMn">دستی</button>
+    <button id="bkTr">ترجمه: خاموش</button><button id="bkHl">ماژیک: خاموش</button><button id="bkIm">نمایش: متن</button><button id="bkWd">کلمه‌ها</button><button id="bkMn">دستی</button><button id="bkKw">صدا↔متن: روشن</button><button id="bkAl">🤖 تشخیص خودکار</button><button id="bkS0">⏱ شروع صفحه</button><button id="bkS1">⏱ پایان صفحه</button><button id="bkFm">A−</button><button id="bkFp">A+</button><button id="bkTh">🎨 ظاهر</button>
   </div>
   <div class="row" style="justify-content:center;gap:10px;margin-bottom:8px"><button id="bkPr">◀ قبلی</button><span id="bkNo" class="t">1 / 1</span><input type="number" id="bkJ" min="1" style="width:64px"><button id="bkG">برو</button><button id="bkNx">بعدی ▶</button></div>
   <div id="bkMsg" class="t" style="text-align:center;min-height:18px"></div>
@@ -1048,7 +1060,10 @@ function renderBooks(){
   if(!books.length){mk(box,"div","هنوز کتابی اضافه نکردی. دکمهٔ بالا رو بزن.","empty");return}
   books.forEach(function(b){
     var d=mk(box,"div",null,"song");d.tabIndex=0;var l=mk(d,"div",null,"txt");mk(l,"b",b.name).style.cssText="direction:ltr;unicode-bidi:plaintext";l.appendChild(document.createElement("br"));
-    mk(l,"small","صفحهٔ "+bmGet(b.id).pos+(b.audios&&b.audios.length?" | صوت دارد":""));
+    var bm=bmGet(b.id),pc=bm.n?Math.min(100,Math.round(bm.pos/bm.n*100)):0;
+    mk(l,"small","صفحهٔ "+bm.pos+(bm.n?" از "+bm.n:"")+(b.audios&&b.audios.length?"  🎧":""));var pb=mk(l,"div",null,"pb");mk(pb,"i").style.width=pc+"%";
+    var hu=0;for(var ci=0;ci<b.name.length;ci++)hu=(hu*31+b.name.charCodeAt(ci))%360;
+    var cv=mk(d,"div",(b.name||"?").trim().charAt(0).toUpperCase(),"bcv");cv.style.background="linear-gradient(145deg,hsl("+hu+",55%,38%),hsl("+((hu+50)%360)+",65%,58%))";d.insertBefore(cv,d.firstChild);
     var dl=mk(d,"button","حذف","del");
     dl.onclick=function(e){e.stopPropagation();if(dl.dataset.s){try{localStorage.removeItem("eli_bm_"+b.id)}catch(x){}tx("readwrite",function(st){return st.delete(b.id)}).then(refresh)}else{dl.dataset.s=1;dl.textContent="مطمئنی؟";setTimeout(function(){dl.dataset.s="";dl.textContent="حذف"},2500)}};
     d.onclick=function(){openBook(b)};
@@ -1130,12 +1145,12 @@ function loadPdfjs(){
 function openBook(b){
   BK={id:b.id,rec:b,m:bmGet(b.id),pdf:null,page:1,n:0,tr:false,hlOn:false,img:false,paras:[],sents:[],fa:[],ents:[]};
   $("bkT").textContent=b.name;$("bkPage").innerHTML="";bkMsg("در حال باز کردن کتاب (بار اول کتابخونهٔ PDF دانلود میشه و نت لازمه)...");
-  ["bkTr","bkHl","bkIm"].forEach(function(i){});$("bkTr").textContent="ترجمه: خاموش";$("bkHl").textContent="ماژیک: خاموش";$("bkIm").textContent="نمایش: متن";
+  ["bkTr","bkHl","bkIm"].forEach(function(i){});BK.tr=localStorage.getItem("bkTr")!=="0";$("bkTr").textContent="ترجمه: "+(BK.tr?"روشن":"خاموش");$("bkHl").textContent="ماژیک: خاموش";$("bkIm").textContent="نمایش: متن";
   $("bkManP").classList.add("hide");$("bkWordsP").classList.add("hide");
   show("vBook");
   initAud();
   loadPdfjs().then(function(){return b.pdf.arrayBuffer()}).then(function(buf){return PDFJS.getDocument({data:buf}).promise}).then(function(doc){
-    BK.pdf=doc;BK.n=doc.numPages;$("bkJ").max=BK.n;bkMsg("");goPage(BK.m.pos||1);
+    BK.pdf=doc;BK.n=doc.numPages;BK.m.n=BK.n;bmSet();$("bkJ").max=BK.n;bkMsg("");goPage(BK.m.pos||1);
   }).catch(function(){bkMsg("PDF باز نشد. نت لازمه و ممکنه سایت jsDelivr بدون فیلترشکن باز نشه.")});
 }
 function initAud(){
@@ -1251,6 +1266,69 @@ $("bkWd").onclick=function(){
   P.classList.remove("hide");
 };
 $("bkPage").onclick=function(ev){var w=ev.target.closest&&ev.target.closest(".bw");if(w)bkTap(w)};
+
+/* ===== هایلایت کلمه‌به‌کلمه با صدا + ظاهر خوانش ===== */
+var KW={on:localStorage.getItem("bkKw")!=="0",els:[],cum:[],tot:1,last:-1,turned:0};
+var _dt=drawText;drawText=function(){_dt();kwBuild()};
+function kwBuild(){KW.els=[].slice.call($("bkPage").querySelectorAll(".bw"));var c=0;KW.cum=KW.els.map(function(e){c+=e.textContent.length+2;return c});KW.tot=c||1;KW.last=-1;setTimeout(kwAuto,60)}
+function kwSync(){return BK.m.sync||(BK.m.sync={})}
+function kwRange(){var wq=(BK.m.wt||{})[BK.page];if(wq&&wq.length)return[wq[0],wq[wq.length-1]+.9];var m=kwSync(),s=m[BK.page]||[],pv=m[BK.page-1]||[];var a=s[0]!=null?s[0]:(pv[1]!=null?pv[1]:(BK.page===1?0:null)),b=s[1];return a==null||b==null||b<=a?null:[a,b]}
+function kwSet(k){var au=$("bAu"),m=kwSync(),s=m[BK.page]||(m[BK.page]=[]);if(!au.getAttribute("src")){bkMsg("اول صوت رو پخش کن.");return}
+  s[k]=Math.round(au.currentTime*10)/10;if(k===0&&BK.page>1){var pv=m[BK.page-1]||(m[BK.page-1]=[]);if(pv[1]==null)pv[1]=s[0]}
+  bmSet();bkMsg(k?"پایان این صفحه ثبت شد. صفحهٔ بعد خودکار از همین‌جا شروع می‌شه.":"شروع این صفحه ثبت شد. آخر صفحه «پایان صفحه» رو بزن.")}
+$("bkS0").onclick=function(){kwSet(0)};$("bkS1").onclick=function(){kwSet(1)};
+$("bkKw").onclick=function(){KW.on=!KW.on;localStorage.setItem("bkKw",KW.on?"1":"0");$("bkKw").textContent="صدا↔متن: "+(KW.on?"روشن":"خاموش");if(!KW.on)kwClear();else if(!kwRange())bkMsg("برای هر صفحه یک بار «شروع صفحه» و «پایان صفحه» رو موقع پخش بزن؛ بعد خودکار دنبال صدا می‌ره.")};
+function kwClear(){if(KW.last>=0&&KW.els[KW.last])KW.els[KW.last].classList.remove("kw");KW.last=-1}
+setInterval(function(){
+  if(!KW.on||!BK||!BK.page)return;var au=$("bAu");if(!au||au.paused||!au.getAttribute("src"))return;var r=kwRange();if(!r)return;var t=au.currentTime;
+  if(t>=r[1]&&t<r[1]+2&&BK.page<BK.n&&KW.turned!==BK.page){KW.turned=BK.page;goPage(BK.page+1);return}
+  if(t<r[0]||t>=r[1]){kwClear();return}
+  var wt=(BK.m.wt||{})[BK.page],i=0;if(wt&&wt.length===KW.els.length){while(i<wt.length-1&&wt[i+1]<=t)i++}else{var f=(t-r[0])/(r[1]-r[0])*KW.tot;while(i<KW.cum.length-1&&KW.cum[i]<f)i++}
+  if(i!==KW.last){kwClear();var e=KW.els[i];if(e){e.classList.add("kw");KW.last=i;var b=e.getBoundingClientRect();if(b.top<90||b.bottom>innerHeight-130)e.scrollIntoView({block:"center",behavior:"smooth"})}}
+},120);
+$("bkTr").addEventListener("click",function(){localStorage.setItem("bkTr",BK&&BK.tr?"1":"0")});
+$("bkKw").textContent="صدا↔متن: "+(KW.on?"روشن":"خاموش");
+var BF=+localStorage.getItem("bkF")||20,TH=localStorage.getItem("bkTh")||"night";
+function bkLook(){var v=$("vBook");v.style.setProperty("--bf",BF+"px");v.dataset.th=TH}
+$("bkFm").onclick=function(){BF=Math.max(14,BF-2);localStorage.setItem("bkF",BF);bkLook()};$("bkFp").onclick=function(){BF=Math.min(34,BF+2);localStorage.setItem("bkF",BF);bkLook()};
+$("bkTh").onclick=function(){TH={night:"paper",paper:"black",black:"night"}[TH]||"night";localStorage.setItem("bkTh",TH);bkLook()};bkLook();
+
+/* ===== تشخیص خودکار زمان کلمه‌ها ===== */
+function nrm(s){return String(s).toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z']/g,"")}
+function tKey(){return "eli_bw_"+BK.id+"_"+(+$("bAs").value||0)}
+function tGet(){try{return JSON.parse(localStorage.getItem(tKey()))}catch(e){return null}}
+function kwAuto(){if(!KW.on||!BK||!KW.els.length||KW.busy)return;if((BK.m.wt||{})[BK.page])return;var t=tGet();if(t)kwAlign(t,true)}
+function kwAlign(tr,quiet){
+  var P=KW.els.map(function(e){return nrm(e.textContent)}),W=tr.w,T=tr.t,n=P.length;if(n<4||!W.length)return;
+  var pw=(BK.m.wt||{})[BK.page-1],hint=pw?pw[pw.length-1]:0,best=-1,bs=0,K=Math.min(8,n),j,k,d;
+  for(j=0;j<W.length;j++){if(W[j]!==P[0]&&W[j]!==P[1]&&W[j]!==P[2])continue;var s=0,q=j;
+    for(k=0;k<K;k++){var f=0;for(d=0;d<3;d++)if(W[q+d]===P[k]){s++;q+=d+1;f=1;break}if(!f)q++}
+    if(s>bs||(s===bs&&best>=0&&Math.abs(T[j]-hint)<Math.abs(T[best]-hint))){bs=s;best=j}}
+  if(best<0||bs<Math.min(4,K)){if(!quiet)bkMsg("این صفحه تو صوت پیدا نشد (شاید فهرسته یا صوتش جداست).");return}
+  var q2=best,tm=[],hit=0;
+  for(k=0;k<n;k++){var g=null;for(d=0;d<6;d++)if(W[q2+d]===P[k]){g=T[q2+d];q2+=d+1;hit++;break}tm.push(g)}
+  if(hit<n*.35){if(!quiet)bkMsg("هم‌ترازی دقیق نشد. تشخیص صدا ضعیفه.");return}
+  var lk=-1;for(k=0;k<n;k++){if(tm[k]!=null){if(lk<k-1){var a=lk<0?tm[k]:tm[lk];for(var z=lk+1;z<k;z++)tm[z]=a+(tm[k]-a)*(z-lk)/(k-lk)}lk=k}}
+  for(k=lk+1;k<n;k++)tm[k]=tm[lk]+.35*(k-lk);
+  var m=BK.m;(m.wt||(m.wt={}))[BK.page]=tm.map(function(x){return Math.round(x*100)/100});
+  var sy=kwSync();sy[BK.page]=[tm[0],tm[n-1]+.9];bmSet();KW.last=-1;if(!quiet)bkMsg("زمان کلمه‌ها تنظیم شد.")}
+function kwTrans(){
+  var ix=+$("bAs").value||0,a=(BK.rec.audios||[])[ix];if(!a){bkMsg("برای این کتاب صوتی نیست.");return}
+  if(KW.busy)return;KW.busy=true;var key=tKey(),W=[],T=[];try{keepAwake()}catch(e){}bkMsg("آماده‌سازی صدا...");
+  decodeAudio(a).then(function(au){return loadAsr(bkMsg).then(function(pp){
+    var S=16000,win=30*S,stp=26*S,pos=0;
+    function step(){if(pos>=au.length)return Promise.resolve();
+      bkMsg("تشخیص صدا: "+Math.round(pos/au.length*100)+"٪ (تا تموم نشده از اپ نرو)");
+      var last=pos+win>=au.length,base=pos/S;
+      return pp(au.slice(pos,pos+win),{return_timestamps:"word"}).then(function(o){
+        (o.chunks||[]).forEach(function(c){var s=base+(c.timestamp[0]||0),w=nrm(c.text);if(w&&(last||s<base+26)){W.push(w);T.push(Math.round(s*100)/100)}});
+        pos+=stp;return step()})}
+    return step()})})
+  .then(function(){try{localStorage.setItem(key,JSON.stringify({w:W,t:T}))}catch(e){bkMsg("جا برای ذخیره کم بود.");return}bkMsg("تشخیص تموم شد.");KW.busy=false;kwAuto()})
+  .catch(function(){bkMsg("تشخیص صدا انجام نشد. نت یا حافظه کم بود؛ دوباره امتحان کن.")})
+  .then(function(){KW.busy=false;try{if(wl){wl.release();wl=null}}catch(e){}});
+}
+$("bkAl").onclick=function(){var t=tGet();if(t){BK.m.wt&&delete BK.m.wt[BK.page];kwAlign(t)}else kwTrans()};
 function bkTap(w){
   var word=w.textContent.replace(/\u2019/g,"'").replace(/^'+|'+$/g,"").toLowerCase(),e=w.dataset.e!=null?BK.ents[+w.dataset.e]:null;
   if(BK.hlOn){
