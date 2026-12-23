@@ -363,7 +363,7 @@ a.hb{text-decoration:none}
   <div id="bkManP" class="card hide"><div class="t" style="direction:rtl;line-height:1.9;margin-bottom:6px">لغت‌های این صفحه، هر کدوم «کلمه = توضیح». توی صفحه خودکار زرد میشن و با زدن روشون توضیح بالا میاد.</div><textarea id="bkMan" dir="ltr" style="height:150px"></textarea><div class="row" style="margin-top:8px;justify-content:flex-start"><button class="main" id="bkMs">ذخیره</button></div></div>
   <div id="bkWordsP" class="card hide"></div>
   <div id="bkPage" class="bpage"></div>
-  <div id="bkAud" style="position:sticky;bottom:0;background:var(--panel);padding:8px;border-top:1px solid var(--line);margin-top:12px"><select id="bAs" class="hide" style="width:100%;margin-bottom:6px"></select><audio id="bAu" controls style="width:100%"></audio><div class="row" style="justify-content:flex-start;margin-top:6px"><button id="bAdd">افزودن / تعویض فایل صوتی</button><input type="file" id="bAf" class="hide" multiple></div></div>
+  <div id="bkAud" style="position:sticky;bottom:0;background:var(--panel);padding:8px;border-top:1px solid var(--line);margin-top:12px"><select id="bAs" class="hide" style="width:100%;margin-bottom:6px"></select><audio id="bAu" controls style="width:100%"></audio><div class="row" style="justify-content:flex-start;margin-top:6px"><button id="bAdd">افزودن / تعویض فایل صوتی</button><button id="bAr">سرعت: 1×</button><button id="bLp" class="hide">⏹ توقف تکرار جمله</button><input type="file" id="bAf" class="hide" multiple></div></div>
 </section>
 
 <div id="bkS" class="hide"><div class="sh">
@@ -1569,6 +1569,34 @@ var _dt4=drawText;drawText=function(){_dt4();
 $("bkPage").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".bpl");if(!b)return;e.stopPropagation();playSent(+b.dataset.s)});
 setInterval(function(){var el=KW.last>=0?KW.els[KW.last]:null,sn=el&&el.closest?el.closest(".bsn"):null,c=document.querySelector("#bkPage .bsn.cur");
   if(c&&c!==sn)c.classList.remove("cur");if(sn&&!sn.classList.contains("cur"))sn.classList.add("cur")},150);
+
+/* ---------- book: audio speed + sentence repeat ---------- */
+(function(){
+  var au=$("bAu"),R=[0.6,0.75,0.9,1],rate=parseFloat(localStorage.getItem("bkRate"))||1,LP=null;
+  if(R.indexOf(rate)<0)rate=1;
+  function app(){au.defaultPlaybackRate=rate;au.playbackRate=rate;$("bAr").textContent="سرعت: "+rate+"×"}
+  app();au.addEventListener("loadedmetadata",app);au.addEventListener("play",function(){au.playbackRate=rate});
+  $("bAr").onclick=function(){rate=R[(R.indexOf(rate)+1)%R.length];try{localStorage.setItem("bkRate",rate)}catch(e){}app()};
+  function stop(){if(LP){clearInterval(LP.t);LP=null}$("bLp").classList.add("hide")}
+  function endOf(si){for(var n=si+1;n<si+400;n++){if(sentIdx(n)>=0){var t=sentTime(n);if(t!=null)return t}}var r=kwRange();return r?r[1]:null}
+  function start(si){
+    if(!BK||!au.getAttribute("src")){bkMsg("برای این کتاب فایل صوتی نیست. پایین «افزودن / تعویض فایل صوتی» رو بزن.");return}
+    var t=sentTime(si);if(t==null){var tr=tGet();if(tr){kwAlign(tr);t=sentTime(si)}}
+    if(t==null){bkMsg("زمان این صفحه مشخص نیست. تو ⚙ تنظیمات «🤖 تشخیص خودکار» رو بزن، یا «شروع صفحه» و «پایان صفحه» رو ثبت کن.");return}
+    var e=endOf(si);if(e==null||e<=t+.3){bkMsg("پایان این جمله مشخص نیست.");return}
+    stop();if(!KW.on)$("bkKw").onclick();KW.last=-1;kwClear();
+    var a=Math.max(0,t-.1),b=e-.05;LP={a:a,b:b,p:BK.page};
+    au.currentTime=a;au.play().catch(function(){});
+    LP.t=setInterval(function(){
+      if(!BK||!LP||BK.page!==LP.p){stop();return}
+      if(au.currentTime>=LP.b||au.currentTime<LP.a-.5){au.currentTime=LP.a;if(au.paused)au.play().catch(function(){})}},60);
+    $("bLp").classList.remove("hide");bkMsg("این جمله تکرار می‌شه. برای توقف «توقف تکرار جمله» رو بزن.")}
+  au.addEventListener("pause",function(){if(LP&&!au.seeking&&au.currentTime<LP.b-.2)stop()});
+  $("bLp").onclick=function(){stop();bkMsg("")};
+  var _ps=playSent;playSent=function(si){stop();_ps(si)};
+  var pl=$("bsPl"),b=document.createElement("button");b.id="bsLp";b.textContent="🔁 تکرار همین جمله";pl.parentNode.insertBefore(b,$("bsSn"));
+  b.onclick=function(){if(!BS)return;var si=BS.si;bsClose();start(si)};
+})();
 
 /* ---------- stats page ---------- */
 function fmtMin(s){var m=Math.round(s/60);return m>=60?(m/60|0)+" ساعت و "+m%60+" دقیقه":m+" دقیقه"}
